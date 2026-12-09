@@ -71,6 +71,16 @@ def modal_clip(page, box):
     return clamp_clip(box, viewport["width"], viewport["height"])
 
 
+# Em 6 desafios reais o veredito chegou em 0,5 a 2,9 s; perguntar de 250 em 250 ms
+# em vez de 500 em 500 ms detecta o fim no dobro da resolução sem custo de rede.
+VERDICT_POLL_MS = 250
+
+
+def missing_marks(expected, observed):
+    """Escolhas que o widget não marcou: só elas precisam de um novo clique."""
+    return sorted(set(expected) - set(observed))
+
+
 def click(page, x, y):
     page.mouse.move(x + random.uniform(-3, 3), y + random.uniform(-3, 3), steps=12)
     page.wait_for_timeout(random.randint(150, 250))
@@ -134,123 +144,132 @@ def ready_budget(rnd):
     return base + step * max(0, rnd)
 
 
-def solve_round(page, out_dir, rnd, model, reasoning_effort=None,
-                success_selector=None, *, api_key=None, interactions=None, vision_solver=None,
-                vision_session=None):
-    """One extract->solve->click round. Returns (done_bool, info_dict)."""
-    info = {"round": rnd}
-    t0 = time.monotonic()
+def capture_challenge(page, out_dir, rnd, interactions=None, vision_solver=None):
+    """Espera o modal, tira o print e garante que os tiles carregaram.
+
+    Devolve ``(crop, grid, clip, motivo)``: com ``crop`` nulo, ``motivo`` diz o que
+    faltou (sem modal, print falhou ou tiles ainda carregando).
+    """
     boxes = wait_modal(page)
-    info["modal_wait_s"] = round(time.monotonic() - t0, 1)
     if not boxes:
-        return False, {**info, "why": "no-modal"}
+        return None, None, None, "no-modal"
     clip = modal_clip(page, boxes[0])
     shot_path = os.path.join(out_dir, f"r{rnd}-modal.png")
-    budget = ready_budget(rnd)
-    info["tile_budget_s"] = budget
-    t0 = time.monotonic()
-    deadline = t0 + budget
+    boxes = wait_modal(page)
+    if not boxes:
+        return None, None, None, "no-modal"
+    clip = modal_clip(page, boxes[0])
+    shot_path = os.path.join(out_dir, f"r{rnd}-modal.png")
+    deadline = time.monotonic() + ready_budget(rnd)
     while True:
         clip = shot(page, shot_path, clip)
         if not clip:
-            return False, {**info, "why": "shot-fail"}
+            return None, None, None, "shot-fail"
         crop = Image.open(shot_path).copy()
         grid = find_grid(crop)
         if (tiles_ready(crop, grid)
-                and (interactions is None or interactions.images_ready(crop,grid))
-                and (vision_solver is None or vision_solver.images_ready(crop,grid))):
-            break
+                and (interactions is None or interactions.images_ready(crop, grid))
+                and (vision_solver is None or vision_solver.images_ready(crop, grid))):
+            return crop, grid, clip, None
         if time.monotonic() >= deadline:
-            return False, {**info, "why": "tiles-not-ready"}
+            return None, None, None, "tiles-not-ready"
         page.wait_for_timeout(300)
-    info["capture_s"] = round(time.monotonic() - t0, 1)
-    if interactions is not None and not interactions.begin_round(page):
-        interactions.record_result()
-        return False, {**info, "why": "selection_not_confirmed"}
-    t0 = time.monotonic()
+
+
+def extract_prompt_images(crop, grid, out_dir, rnd):
+    """Separa instrução, referência e os nove tiles, gravando cada um para auditoria."""
     text_img, ref_img = split_header(crop, grid[1])
     text_img.save(os.path.join(out_dir, f"r{rnd}-text.png"))
-    info["has_ref"] = ref_img is not None
     if ref_img is not None:
         ref_img.save(os.path.join(out_dir, f"r{rnd}-ref.png"))
     tiles = split_tiles(crop, grid)
-    for i, t in enumerate(tiles):
-        t.save(os.path.join(out_dir, f"r{rnd}-tile{i+1}.png"))
-    info["extract_s"] = round(time.monotonic() - t0, 1)
-    t0 = time.monotonic()
+    for indice, tile in enumerate(tiles):
+        tile.save(os.path.join(out_dir, f"r{rnd}-tile{indice + 1}.png"))
+    return text_img, ref_img, tiles
+
+
+def ask_model(text_img, tiles, ref_img, model, reasoning_effort, api_key,
+              vision_solver=None, vision_session=None):
+    """Chamada ao modelo de visão, isolada para poder ser medida e testada."""
     usage = {}
-    try:
-        kwargs = {"api_key": api_key} if api_key is not None else {}
-        if vision_solver is None and vision_session is not None:
-            kwargs["session"] = vision_session
-        solve_images = vision_solver if vision_solver is not None else solve
-        idx = solve_images(text_img, tiles, model, ref_img=ref_img,
-                    reasoning_effort=reasoning_effort, usage=usage, **kwargs)
-    except Exception as e:
-        info["solve_s"] = round(time.monotonic() - t0, 1)
-        info["solve_error"] = str(e)[:200]
-        if usage:
-            info["model_usage"] = usage
-        return False, info
-    if usage:
-        info["model_usage"] = usage
-    info["model_picks"] = idx
-    info["solve_s"] = round(time.monotonic() - t0, 1)
-    if not idx:
-        return False, {**info, "why": "empty-picks"}
-    if interactions is not None:
-        interactions.prepare(crop,grid,idx)
-    click_target=interactions.click if interactions is not None else click
-    t0 = time.monotonic()
-    for n in idx:
+    kwargs = {"api_key": api_key} if api_key is not None else {}
+    if vision_solver is None and vision_session is not None:
+        kwargs["session"] = vision_session
+    solve_images = vision_solver if vision_solver is not None else solve
+    picks = solve_images(text_img, tiles, model, ref_img=ref_img,
+                         reasoning_effort=reasoning_effort, usage=usage, **kwargs)
+    return picks, usage
+
+
+def click_choices(page, out_dir, rnd, crop, grid, choices, interactions=None):
+    """Clica cada escolha, recalculando a geometria só quando o recorte muda."""
+    for n in choices:
         boxes = wait_modal(page, timeout_s=10)
         if not boxes:
-            info["stopped_at"] = n
-            break
+            return crop, grid, n, "interrupted-clicks"
         clip = modal_clip(page, boxes[0])
         if (clip["width"], clip["height"]) != crop.size:
             fresh = os.path.join(out_dir, f"r{rnd}-geometry.png")
             clip = shot(page, fresh, clip)
             if not clip:
-                info["stopped_at"] = n
-                break
+                return crop, grid, n, "interrupted-clicks"
             crop = Image.open(fresh)
             grid = find_grid(crop)
         centers = tile_centers_page(boxes[0], clip, grid)
         x, y = centers[n - 1]
-        if interactions is not None:
-            if not interactions.click_tile(page, n, x, y):
-                interactions.record_result()
-                return False, {**info, "why": "selection_not_confirmed"}
-        else:
-            click_target(page, x, y)
-    if "stopped_at" in info:
-        return False, {**info, "why": "interrupted-clicks"}
-    boxes = vis_modal(page)
-    if boxes:
-        clip = modal_clip(page, boxes[0])
-        ax = clip["x"] + clip["width"] - 58
-        ay = clip["y"] + clip["height"] - 38
-        # settle: let widget register all toggles before submitting (race fix)
         if interactions is None:
-            page.wait_for_timeout(2500)
-        elif not interactions.wait_ready(page,clip):
-            return False, {**info, "why":"selection_not_confirmed"}
-        click_target(page, ax, ay)
-        info["submitted"] = True
-    else:
-        info["submitted"] = False
-    info["click_s"] = round(time.monotonic() - t0, 1)
-    # poll: challenge verdict (token / caller success stage / new round) up to 15s
-    t0 = time.monotonic()
-    st = page_state(page, success_selector)
-    deadline = time.monotonic() + 15
+            click(page, x, y)
+        elif not interactions.click_tile(page, n, x, y):
+            interactions.record_result()
+            return crop, grid, n, "selection_not_confirmed"
+    return crop, grid, None, None
+
+
+def submit_selection(page, choices, crop, grid, interactions=None):
+    """Confirma os marcadores e só então submete; reclicar é mais barato que desistir.
+
+    O widget às vezes perde um clique quando os tiles se redesenham entre um toque e
+    outro: medido em execução real, quatro escolhas viraram duas marcadas. Reclicar o
+    que faltou custa ~1 s; desistir custa a tentativa inteira (~40 s) e a sessão nova.
+    """
+    boxes = vis_modal(page)
+    if not boxes:
+        return None, None, False, None
+    clip = modal_clip(page, boxes[0])
+    reclicked = None
+    if interactions is None:
+        page.wait_for_timeout(2500)
+    elif not interactions.wait_ready(page, clip):
+        faltando = missing_marks(choices, interactions.metrics[-1]["observed_selection"])
+        if not faltando:
+            return clip, reclicked, False, "selection_not_confirmed"
+        for n in faltando:
+            boxes = wait_modal(page, timeout_s=5)
+            if not boxes:
+                break
+            clip = modal_clip(page, boxes[0])
+            centers = tile_centers_page(boxes[0], clip, grid)
+            interactions.click(page, *centers[n - 1])
+        reclicked = faltando
+        if not interactions.wait_ready(page, clip):
+            return clip, reclicked, False, "selection_not_confirmed"
+    alvo = interactions.click if interactions is not None else click
+    alvo(page, clip["x"] + clip["width"] - 58, clip["y"] + clip["height"] - 38)
+    return clip, reclicked, True, None
+
+
+def await_verdict(page, crop, grid, success_selector=None):
+    """Espera o veredito: token, campo de sucesso ou um desafio novo."""
+    started = time.monotonic()
+    state = page_state(page, success_selector)
+    deadline = started + 15
     candidate = None
-    while time.monotonic() < deadline and not (st["tok"] > 0 or st["done"]):
-        page.wait_for_timeout(500)
-        st = page_state(page, success_selector)
-        if st["tok"] > 0 or st["done"]:
-            info["next_round_ready"] = True
+    next_round = False
+    while time.monotonic() < deadline and not (state["tok"] > 0 or state["done"]):
+        page.wait_for_timeout(VERDICT_POLL_MS)
+        state = page_state(page, success_selector)
+        if state["tok"] > 0 or state["done"]:
+            next_round = True
             break
         try:
             boxes = vis_modal(page)
@@ -258,16 +277,70 @@ def solve_round(page, out_dir, rnd, model, reasoning_effort=None,
                 continue
             fresh = Image.open(io.BytesIO(page.screenshot(
                 clip=modal_clip(page, boxes[0]), timeout=2500)))
-            # shortcut: full-grid changes mark a new round; use frame state if tiles refresh individually.
+            # Um grid inteiro diferente marca desafio novo; frame a frame, o estado decide.
             if grid_difference(crop, fresh, grid) > 40:
                 if candidate is not None and grid_difference(candidate, fresh, grid) < 10:
-                    info["next_round_ready"] = True
+                    next_round = True
                     break
                 candidate = fresh
             else:
                 candidate = None
-        except Exception as e:
-            info.setdefault("verdict_probe_error", str(e)[:120])
-    info["state_after"] = st
-    info["verdict_s"] = round(time.monotonic() - t0, 1)
-    return bool(st["tok"] > 0 or st["done"]), info
+        except Exception as erro:
+            state.setdefault("verdict_probe_error", str(erro)[:120])
+    return state, next_round, round(time.monotonic() - started, 1)
+
+
+def solve_round(page, out_dir, rnd, model, reasoning_effort=None,
+                success_selector=None, *, api_key=None, interactions=None, vision_solver=None,
+                vision_session=None):
+    """One extract->solve->click round. Returns (done_bool, info_dict)."""
+    info = {"round": rnd}
+    t0 = time.monotonic()
+    crop, grid, clip, motivo = capture_challenge(page, out_dir, rnd, interactions, vision_solver)
+    info["tile_budget_s"] = ready_budget(rnd)
+    info["modal_wait_s"] = round(time.monotonic() - t0, 1)
+    if crop is None:
+        return False, {**info, "why": motivo}
+    info["capture_s"] = round(time.monotonic() - t0, 1)
+    if interactions is not None and not interactions.begin_round(page):
+        interactions.record_result()
+        return False, {**info, "why": "selection_not_confirmed"}
+    t0 = time.monotonic()
+    text_img, ref_img, tiles = extract_prompt_images(crop, grid, out_dir, rnd)
+    info["has_ref"] = ref_img is not None
+    info["extract_s"] = round(time.monotonic() - t0, 1)
+    t0 = time.monotonic()
+    try:
+        picks, usage = ask_model(text_img, tiles, ref_img, model, reasoning_effort, api_key,
+                                 vision_solver, vision_session)
+    except Exception as erro:
+        info["solve_s"] = round(time.monotonic() - t0, 1)
+        info["solve_error"] = str(erro)[:200]
+        return False, info
+    info["solve_s"] = round(time.monotonic() - t0, 1)
+    if usage:
+        info["model_usage"] = usage
+    info["model_picks"] = picks
+    if not picks:
+        return False, {**info, "why": "empty-picks"}
+    if interactions is not None:
+        interactions.prepare(crop, grid, picks)
+    t0 = time.monotonic()
+    crop, grid, parou_em, motivo = click_choices(page, out_dir, rnd, crop, grid, picks, interactions)
+    if parou_em is not None:
+        info["stopped_at"] = parou_em
+    if motivo:
+        return False, {**info, "why": motivo}
+    clip, reclicked, submitted, motivo = submit_selection(page, picks, crop, grid, interactions)
+    if reclicked:
+        info["reclicked"] = reclicked
+    if motivo:
+        return False, {**info, "why": motivo}
+    info["submitted"] = submitted
+    info["click_s"] = round(time.monotonic() - t0, 1)
+    state, next_round, verdict_s = await_verdict(page, crop, grid, success_selector)
+    if next_round:
+        info["next_round_ready"] = True
+    info["state_after"] = state
+    info["verdict_s"] = verdict_s
+    return bool(state["tok"] > 0 or state["done"]), info

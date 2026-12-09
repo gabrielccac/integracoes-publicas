@@ -26,6 +26,20 @@ USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36")
 TIMEOUT = (5, 60)
 MIN_INTERVAL = 1.2
+EMPTY_ATTEMPTS = 4
+# Erro de rede não é decisão do portal: repetir a mesma leitura custa segundos e não
+# um hCaptcha. Em 8 execuções reais, duas perderam o comprovante com o token já em
+# mãos por `connection_error`, que não era repetido em camada nenhuma.
+NETWORK_CODES = frozenset({"connection_error", "read_timeout", "connect_timeout",
+                           "request_timeout", "incomplete_http_response", "http_request_error"})
+# O erro de rede ganha novas tentativas, mas dentro de um teto de tempo: em execução
+# real de 2026-12-08, quatro leituras de 60 s com espera dobrando gastaram 612 s para
+# ainda falhar no mesmo documento. Uma leitura inteira não passa deste orçamento.
+NETWORK_BUDGET_SECONDS = 60
+# Um endpoint que transmite devagar não estoura o timeout por leitura: em execução
+# real de 2026-12-08 o comprovante levou 15 min gotejando bytes, sem erro nenhum.
+# O relógio do corpo inteiro corta essa espera.
+READ_BUDGET_SECONDS = 90
 MAX_BODY = 8_000_000
 
 TOKEN = "/suporte/configuracao/token"
@@ -132,6 +146,7 @@ class DataprevClient:
     def __init__(self, token: str = "", *, session=None, base: str = BASE,
                  timeout=TIMEOUT, cnas_version: str = CNAS_VERSION, min_interval: float = MIN_INTERVAL):
         self.min_interval = min_interval
+        self._profiles = {}
         self._last_call = 0.0
         self.base = base.rstrip("/")
         self.timeout = timeout
@@ -174,20 +189,34 @@ class DataprevClient:
         self._last_call = time.monotonic()
 
     def _get(self, path: str, params: dict | None = None, receipt: dict | None = None):
-        """Uma leitura por chamada, com ritmo e uma nova tentativa em resposta vazia.
+        """Uma leitura por chamada, com ritmo e insistência enquanto a resposta vem vazia.
 
         Medido em 2026-11-24: chamadas em rajada fazem o serviço devolver 200 com
         corpo vazio de forma intermitente; com pausa entre elas não houve falha.
+        Em 4 execuções reais a resposta vazia sobreviveu a uma nova tentativa, então
+        o corpo vazio ganha três, com espera dobrando (2x, 4x e 8x o ritmo), que é o
+        que o serviço precisa para parar de responder em branco. Erro de rede entra na
+        mesma conta: a leitura é repetida antes de virar falha.
         """
         receipt = {} if receipt is None else receipt
         started = time.monotonic()
-        for attempt in range(2):
+        attempts = 0
+        for attempt in range(EMPTY_ATTEMPTS):
+            attempts = attempt + 1
             self._pace()
-            status, body = self._read(path, params, receipt)
+            try:
+                status, body = self._read(path, params, receipt)
+            except ServiceError as error:
+                if error.code not in NETWORK_CODES or attempts == EMPTY_ATTEMPTS:
+                    raise
+                if time.monotonic() - started >= NETWORK_BUDGET_SECONDS:
+                    raise
+                time.sleep(self.min_interval * 2 ** attempts)
+                continue
             if status != 200 or body:
                 break
-            if attempt == 0:
-                time.sleep(self.min_interval * 2)
+            if attempts < EMPTY_ATTEMPTS and time.monotonic() - started < NETWORK_BUDGET_SECONDS:
+                time.sleep(self.min_interval * 2 ** attempts)
         receipt.setdefault("elapsed_ms", round((time.monotonic() - started) * 1000))
         if status == 401:
             raise ServiceError("not_authorized" if body else "session_expired", 401)
@@ -197,6 +226,7 @@ class DataprevClient:
                 code = "document_unavailable"
             raise ServiceError(code, status)
         if not body:
+            receipt["empty_attempts"] = attempts
             raise ServiceError("upstream_empty_response", 200)
         response = requests.Response()
         response.status_code = status
@@ -204,6 +234,7 @@ class DataprevClient:
         return response
 
     def _read(self, path: str, params: dict | None, receipt: dict):
+        deadline = time.monotonic() + READ_BUDGET_SECONDS
         try:
             response = self.session.get(self.base + path, params=params or None,
                                         headers=self._headers(), timeout=self.timeout,
@@ -216,6 +247,8 @@ class DataprevClient:
                 body.extend(chunk)
                 if len(body) > MAX_BODY:
                     raise ServiceError("upstream_response_limit", response.status_code)
+                if time.monotonic() > deadline:
+                    raise ServiceError("read_budget_exhausted")
         except requests.RequestException as error:
             raise ServiceError(_failure(error, receipt)) from None
         finally:
@@ -246,13 +279,21 @@ class DataprevClient:
         return value
 
     def profile(self, cpf: str) -> dict:
-        """Perfil do CPF que traz ``numeroFamiliar`` e ``identificador`` para os PDFs."""
+        """Perfil do CPF que traz ``numeroFamiliar`` e ``identificador`` para os PDFs.
+
+        Lido uma vez por sessão: ``check()`` e o download do comprovante pedem o mesmo
+        perfil, e cada leitura custa ritmo mais uma ida ao serviço.
+        """
+        chave = _digits(cpf)
+        if chave in self._profiles:
+            return self._profiles[chave]
         own = [item for item in self.profiles(cpf)
-               if _digits(item.get("cpf")) == _digits(cpf) and _size(item.get("numeroFamiliar"))]
+               if _digits(item.get("cpf")) == chave and _size(item.get("numeroFamiliar"))]
         if not own:
             raise ServiceError("profile_not_found")
         if len(own) > 1:
             raise ServiceError("profile_ambiguous")
+        self._profiles[chave] = own[0]
         return own[0]
 
     def check(self) -> dict:

@@ -141,9 +141,10 @@ def _authorize_meu_inss(page, host, landing_host):
     return False
 
 
-def submit_password(page, password, landing_host="meu.inss.gov.br"):
-    return _submit_password(page, password, landing_host, type_text=human_type,
-                            detect_failure=login_failure, authorize=_authorize_meu_inss)
+def submit_password(page, password, landing_host="meu.inss.gov.br", *, short_pauses=False):
+    return _submit_password(page, password, landing_host, short_pauses=short_pauses,
+                            type_text=human_type, detect_failure=login_failure,
+                            authorize=_authorize_meu_inss)
 
 
 def harvest_tokens(page, cpf_full, timeout_s=20):

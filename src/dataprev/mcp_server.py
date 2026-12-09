@@ -52,7 +52,10 @@ def get_cadunico_documents(cpf: str, password: str = "", api_key: str = "",
     Cada documento volta em documents com file_path local (PDF em modo 600) e os
     metadados do próprio Dataprev, incluindo qr_code e validacao_pdf.
     Falha em um documento não derruba o outro: leia complete e errors.
-    O credenciamento frio leva cerca de 90 segundos por causa do hCaptcha.
+    O credenciamento frio leva cerca de 45 segundos por causa do hCaptcha. Uma falha
+    passageira do portal ou do captcha ganha uma segunda tentativa com sessão nova;
+    se as duas falharem, chame de novo mais tarde — o portal às vezes fica silencioso
+    por alguns minutos, e insistir em sequência herda a mesma condição.
     Códigos de credencial e de navegador voltam em error_code, sem exceção;
     identidade divergente (identity_mismatch) indica CPF diferente do titular.
     """

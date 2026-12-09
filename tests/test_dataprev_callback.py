@@ -12,6 +12,7 @@ from playwright.sync_api import Error as PlaywrightError
 from auth.govbr import AuthError
 from dataprev import callback
 from dataprev import login as dataprev_login
+from dataprev import token as dataprev_token
 
 HOME = "https://cadunico.dataprev.gov.br/#/home"
 CALLBACK = "https://cadunico.dataprev.gov.br/transacional/login/oauth2/code/gateway"
@@ -61,7 +62,7 @@ def transient(status=503):
 
 
 def quiet_login_failure(monkeypatch):
-    monkeypatch.setattr(dataprev_login, "login_failure", lambda page: None)
+    monkeypatch.setattr(dataprev_token, "login_failure", lambda page: None)
 
 
 @pytest.mark.parametrize("params,status,kind,code", [
@@ -158,7 +159,7 @@ def test_a_transient_callback_waits_once_for_a_new_answer_then_stops(monkeypatch
     quiet_login_failure(monkeypatch)
     pauses = []
     monkeypatch.setattr(dataprev_login.time, "sleep", pauses.append)
-    slices = int(dataprev_login.TRANSIENT_WAIT_SECONDS / dataprev_login.POLL_SECONDS)
+    slices = int(dataprev_token.TRANSIENT_WAIT_SECONDS / dataprev_token.POLL_SECONDS)
     page = Page(responses=[transient(503) for _ in range(slices + 1)])
     receipt = {}
     with pytest.raises(AuthError) as error:
@@ -166,7 +167,7 @@ def test_a_transient_callback_waits_once_for_a_new_answer_then_stops(monkeypatch
                                       watch=dataprev_login.callback_watch(page))
     assert error.value.code == "callback_temporarily_unavailable"
     assert error.value.http_status == 503
-    assert pauses == [dataprev_login.POLL_SECONDS] * slices
+    assert pauses == [dataprev_token.POLL_SECONDS] * slices
     assert [event["code"] for event in receipt["callback_events"]] == [
         "callback_temporarily_unavailable"]
 
@@ -183,7 +184,7 @@ def test_a_transient_callback_gets_a_limited_number_of_waits(monkeypatch):
     assert error.value.code == "callback_temporarily_unavailable"
     assert error.value.http_status == 500
     assert [event["http_status"] for event in receipt["callback_events"]] == [503, 429, 500]
-    assert pauses == [dataprev_login.POLL_SECONDS] * dataprev_login.TRANSIENT_RETRIES
+    assert pauses == [dataprev_token.POLL_SECONDS] * dataprev_token.TRANSIENT_RETRIES
 
 
 def test_a_transient_callback_that_recovers_returns_the_token(monkeypatch):

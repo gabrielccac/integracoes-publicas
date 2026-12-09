@@ -36,11 +36,22 @@ def credentials(values):
     return cpf, values["GOVBR_PASSWORD"], values["OPENROUTER_API_KEY"]
 
 
+# Medido em execuções reais: a falha dominante é externa e passageira — silêncio do
+# portal no token (~26%), captcha que não emite token (~9%), resposta vazia do
+# upstream (~7%). Uma tentativa extra converte boa parte disso em documento, mas
+# cada uma custa um login inteiro (~45 s) e três tentativas chegaram a 135 s para
+# ainda falhar. Por isso o padrão é uma tentativa extra, não duas: o chamador decide
+# se vale insistir depois, quando o portal já teve tempo de sair da condição ruim.
+RETRY_ATTEMPTS = 1
+RETRY_WAIT_SECONDS = 10
+
 TRANSIENT_CODES = {
     "token_not_captured", "captcha_not_accepted", "captcha_selection_not_confirmed",
     "captcha_challenge_missing", "browser_error", "dataprev_login_runtime_error",
     "upstream_empty_response", "upstream_invalid_json", "session_expired", "not_authorized",
     "identity_failed", "identity_unparsed", "callback_temporarily_unavailable",
+    "connection_error", "read_timeout", "connect_timeout", "request_timeout",
+    "incomplete_http_response",
 }
 
 
@@ -105,9 +116,9 @@ def main():
     ap.add_argument("--cdp-url", help="Chrome ja aberto com --remote-debugging-port")
     ap.add_argument("--headless", action="store_true",
                     help="Chrome headless em vez de janela, para contêiner e comparação")
-    ap.add_argument("--retry", type=int, default=0,
+    ap.add_argument("--retry", type=int, default=RETRY_ATTEMPTS,
                     help="tentativas extras quando a falha é passageira (portal, captcha, browser)")
-    ap.add_argument("--retry-wait", type=int, default=30,
+    ap.add_argument("--retry-wait", type=int, default=RETRY_WAIT_SECONDS,
                     help="segundos de espera entre tentativas")
     ap.add_argument("--log-format", choices=("texto", "jsonl"), default="texto",
                     help="texto: uma linha por passo; jsonl: um evento JSON por linha, "
@@ -154,6 +165,8 @@ def main():
     registrar("inicio", documento=args.document, saida=str(out), tentativas=args.retry + 1)
     tentativas = []
     total = args.retry + 1
+    inicio_execucao = time.monotonic()
+    soma_ms = 0
     for numero in range(1, total + 1):
         receipt = {"document": args.document, "success": False, "documents": {}, "errors": []}
         auth_receipt = {}
@@ -162,11 +175,16 @@ def main():
         codigo = receipt.get("code") or (receipt.get("errors") or [{}])[0].get("code")
         tentativas.append({"tentativa": numero, "code": codigo,
                            "total_ms": receipt.get("total_ms")})
+        soma_ms += receipt.get("total_ms") or 0
         receipt["attempts"] = tentativas
         if receipt["success"] or codigo not in TRANSIENT_CODES or numero == total:
             break
         registrar("nova_tentativa", motivo=codigo, aguardando_s=args.retry_wait)
         time.sleep(args.retry_wait)
+    # `_tentativa` grava o tempo da tentativa; o recibo final precisa do tempo do que
+    # foi executado de fato, não só da última tentativa, e da parede com as esperas.
+    receipt["total_ms"] = soma_ms
+    receipt["run_ms"] = round((time.monotonic() - inicio_execucao) * 1000)
 
     documento_erro = (receipt.get("errors") or [{}])[0].get("code")
     registrar("fim", success=receipt["success"], code=receipt.get("code") or documento_erro,

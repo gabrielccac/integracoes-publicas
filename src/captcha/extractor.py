@@ -14,25 +14,6 @@ def clamp_clip(bbox, vp_w=1280, vp_h=900):
     return {"x": x, "y": y, "width": w, "height": h}
 
 
-def _bright_bands(series, frac=0.55, min_run=4):
-    """Indices where value > frac*max, grouped into runs >= min_run."""
-    if not series:
-        return []
-    mx = max(series) or 1
-    runs, start = [], None
-    for i, v in enumerate(series):
-        if v > frac * mx:
-            if start is None:
-                start = i
-        else:
-            if start is not None and i - start >= min_run:
-                runs.append((start, i))
-            start = None
-    if start is not None and len(series) - start >= min_run:
-        runs.append((start, len(series)))
-    return runs
-
-
 def _snap_dividers_min(gl, W, H, vertical, lo, hi, expected, tol_frac=0.06):
     """Divider columns/rows: bright across the WHOLE span (min-profile peaks).
     vertical=True -> scan x over y in [lo,hi); else scan y over x in [lo,hi)."""

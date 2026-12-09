@@ -83,14 +83,22 @@ def submit_cpf(page, cpf_masked, *, short_pauses=False, type_text=human_type):
     page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
 
 
-def submit_password(page, password, landing_host, *, type_text=human_type,
-                    detect_failure=login_failure, authorize=None):
-    type_text(page, 'input[type="password"]', password)
-    page.wait_for_timeout(random.randint(600, 1200))
+def submit_password(page, password, landing_host, *, short_pauses=False,
+                    type_text=human_type, detect_failure=login_failure, authorize=None):
+    type_text(page, 'input[type="password"]', password, short_pauses=short_pauses)
+    if short_pauses:
+        entered = page.locator('input[type="password"]').first.input_value()
+        if len(entered) != len(password):
+            raise RuntimeError('password_input_not_ready')
+        page.wait_for_timeout(random.randint(120, 240))
+    else:
+        page.wait_for_timeout(random.randint(600, 1200))
     btn = page.locator('button:has-text("Continuar"), button[type="submit"]').first
+    if short_pauses:
+        btn.wait_for(state='visible', timeout=10000)
     bx = btn.bounding_box(timeout=10000)
     page.mouse.move(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2, steps=30)
-    page.wait_for_timeout(random.randint(400, 900))
+    page.wait_for_timeout(random.randint(120, 240) if short_pauses else random.randint(400, 900))
     page.mouse.click(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2)
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:

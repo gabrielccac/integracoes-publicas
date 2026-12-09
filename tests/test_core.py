@@ -54,6 +54,11 @@ class CoreTests(unittest.TestCase):
                                            (col + 1) * 100, row * 100 + 51))
         self.assertTrue(hcaptcha.tiles_ready(crop, grid))
 
+    def test_missing_marks_names_only_the_tiles_the_widget_did_not_mark(self):
+        self.assertEqual(hcaptcha.missing_marks([4, 5, 7, 8], [4, 5]), [7, 8])
+        self.assertEqual(hcaptcha.missing_marks([1, 2], [2, 1]), [])
+        self.assertEqual(hcaptcha.missing_marks([3], [3, 4]), [])
+
     def test_grid_difference_detects_a_new_grid(self):
         old = Image.new("RGB", (30, 30), "black")
         new = Image.new("RGB", (30, 30), "white")
@@ -306,3 +311,75 @@ class CoreTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class _FakeInteractions:
+    """Confirma só depois do re-clique: reproduz o widget que perdeu dois tiles."""
+
+    def __init__(self, observado_primeiro):
+        self.observado = observado_primeiro
+        self.metrics = [{"observed_selection": observado_primeiro}]
+        self.cliques = []
+        self.confirmacoes = 0
+
+    def wait_ready(self, page, clip):
+        self.confirmacoes += 1
+        if self.confirmacoes == 1:
+            return False
+        self.metrics.append({"observed_selection": sorted(self.observado + [7, 8][:len(self.cliques)])})
+        return True
+
+    def click(self, page, x, y):
+        self.cliques.append((x, y))
+        return True
+
+
+class _FakePage:
+    def __init__(self):
+        self.pausas = []
+
+    def wait_for_timeout(self, ms):
+        self.pausas.append(ms)
+
+
+def test_submit_reclicks_only_the_tiles_the_widget_lost(monkeypatch):
+    monkeypatch.setattr(hcaptcha, "vis_modal", lambda page: [{"x": 0, "y": 0, "w": 300, "h": 300}])
+    monkeypatch.setattr(hcaptcha, "modal_clip", lambda page, box: {"x": 0, "y": 0, "width": 300, "height": 300})
+    monkeypatch.setattr(hcaptcha, "wait_modal", lambda page, timeout_s=5: [{"x": 0, "y": 0}])
+    monkeypatch.setattr(hcaptcha, "tile_centers_page",
+                        lambda box, clip, grid: [(10, 10), (20, 20), (30, 30), (40, 40),
+                                                 (50, 50), (60, 60), (70, 70), (80, 80), (90, 90)])
+    interacoes = _FakeInteractions(observado_primeiro=[4, 5])
+    clip, reclicados, submetido, motivo = hcaptcha.submit_selection(
+        _FakePage(), [4, 5, 7, 8], None, (0, 0, 300, 300), interacoes)
+    assert reclicados == [7, 8]
+    assert submetido is True and motivo is None
+    # os dois primeiros cliques são o re-clique dos tiles 7 e 8; o último é o envio
+    assert interacoes.cliques[:2] == [(70, 70), (80, 80)]
+    assert len(interacoes.cliques) == 3
+
+
+def test_submit_gives_up_when_the_widget_marks_nothing(monkeypatch):
+    monkeypatch.setattr(hcaptcha, "vis_modal", lambda page: [{"x": 0, "y": 0, "w": 300, "h": 300}])
+    monkeypatch.setattr(hcaptcha, "modal_clip", lambda page, box: {"x": 0, "y": 0, "width": 300, "height": 300})
+    monkeypatch.setattr(hcaptcha, "wait_modal", lambda page, timeout_s=5: [])
+    interacoes = _FakeInteractions(observado_primeiro=[4, 5])
+    clip, reclicados, submetido, motivo = hcaptcha.submit_selection(
+        _FakePage(), [4, 5], None, (0, 0, 300, 300), interacoes)
+    assert reclicados is None
+    assert submetido is False and motivo == "selection_not_confirmed"
+
+
+def test_await_verdict_stops_as_soon_as_the_token_appears(monkeypatch):
+    monkeypatch.setattr(hcaptcha, "VERDICT_POLL_MS", 10)
+    respostas = [{"tok": 0, "done": False}, {"tok": 7, "done": False}]
+
+    def page_state(page, selector):
+        return respostas.pop(0) if respostas else {"tok": 7, "done": False}
+
+    monkeypatch.setattr(hcaptcha, "page_state", page_state)
+    pagina = _FakePage()
+    estado, proxima, segundos = hcaptcha.await_verdict(pagina, None, (0, 0, 300, 300), None)
+    assert estado["tok"] == 7 and proxima is True
+    assert pagina.pausas == [10]
+    assert isinstance(segundos, float)
