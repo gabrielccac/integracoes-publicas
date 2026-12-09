@@ -252,6 +252,23 @@ class ClientTests(unittest.TestCase):
             self.assertEqual(built.identity(), CPF)
         self.assertEqual(len(session.requests), 2)
 
+    def test_network_retry_stops_at_the_time_budget(self):
+        session = FlakySession({"/suporte/configuracao/token": FakeResponse(200, int(CPF))},
+                               [requests.ConnectionError("lento") for _ in range(4)])
+        built = DataprevClient(jwt(), session=session, min_interval=0)
+        relogio = [0.0]
+
+        def monotonic():
+            relogio[0] += 15.0
+            return relogio[0]
+
+        with (patch("dataprev.client.time.sleep"),
+              patch("dataprev.client.time.monotonic", monotonic),
+              self.assertRaises(ServiceError) as error):
+            built.identity()
+        self.assertEqual(error.exception.code, "connection_error")
+        self.assertLess(len(session.requests), 4)
+
     def test_tls_error_is_not_retried(self):
         session = FlakySession({"/suporte/configuracao/token": FakeResponse(200, int(CPF))},
                                [requests.exceptions.SSLError("certificado")])
@@ -260,6 +277,25 @@ class ClientTests(unittest.TestCase):
             built.identity()
         self.assertEqual(error.exception.code, "tls_error")
         self.assertEqual(len(session.requests), 1)
+
+    def test_slow_body_is_cut_by_the_read_budget(self):
+        class SlowResponse(FakeResponse):
+            def iter_content(self, size):
+                for inicio in range(0, len(self.content), 4):
+                    yield self.content[inicio:inicio + 4]
+
+        built = client({"/suporte/configuracao/token": SlowResponse(200, b"{}" * 8)})
+        relogio = [0.0]
+
+        def monotonic():
+            relogio[0] += 30.0
+            return relogio[0]
+
+        with (patch("dataprev.client.time.sleep"),
+              patch("dataprev.client.time.monotonic", monotonic),
+              self.assertRaises(ServiceError) as error):
+            built.identity()
+        self.assertEqual(error.exception.code, "read_budget_exhausted")
 
     def test_empty_success_body_is_retried_with_growing_pauses(self):
         built = client({"/suporte/configuracao/token": FakeResponse(200, b"")})

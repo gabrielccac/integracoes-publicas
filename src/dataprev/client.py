@@ -32,6 +32,14 @@ EMPTY_ATTEMPTS = 4
 # mãos por `connection_error`, que não era repetido em camada nenhuma.
 NETWORK_CODES = frozenset({"connection_error", "read_timeout", "connect_timeout",
                            "request_timeout", "incomplete_http_response", "http_request_error"})
+# O erro de rede ganha novas tentativas, mas dentro de um teto de tempo: em execução
+# real de 2026-12-08, quatro leituras de 60 s com espera dobrando gastaram 612 s para
+# ainda falhar no mesmo documento. Uma leitura inteira não passa deste orçamento.
+NETWORK_BUDGET_SECONDS = 60
+# Um endpoint que transmite devagar não estoura o timeout por leitura: em execução
+# real de 2026-12-08 o comprovante levou 15 min gotejando bytes, sem erro nenhum.
+# O relógio do corpo inteiro corta essa espera.
+READ_BUDGET_SECONDS = 90
 MAX_BODY = 8_000_000
 
 TOKEN = "/suporte/configuracao/token"
@@ -201,11 +209,13 @@ class DataprevClient:
             except ServiceError as error:
                 if error.code not in NETWORK_CODES or attempts == EMPTY_ATTEMPTS:
                     raise
+                if time.monotonic() - started >= NETWORK_BUDGET_SECONDS:
+                    raise
                 time.sleep(self.min_interval * 2 ** attempts)
                 continue
             if status != 200 or body:
                 break
-            if attempts < EMPTY_ATTEMPTS:
+            if attempts < EMPTY_ATTEMPTS and time.monotonic() - started < NETWORK_BUDGET_SECONDS:
                 time.sleep(self.min_interval * 2 ** attempts)
         receipt.setdefault("elapsed_ms", round((time.monotonic() - started) * 1000))
         if status == 401:
@@ -224,6 +234,7 @@ class DataprevClient:
         return response
 
     def _read(self, path: str, params: dict | None, receipt: dict):
+        deadline = time.monotonic() + READ_BUDGET_SECONDS
         try:
             response = self.session.get(self.base + path, params=params or None,
                                         headers=self._headers(), timeout=self.timeout,
@@ -236,6 +247,8 @@ class DataprevClient:
                 body.extend(chunk)
                 if len(body) > MAX_BODY:
                     raise ServiceError("upstream_response_limit", response.status_code)
+                if time.monotonic() > deadline:
+                    raise ServiceError("read_budget_exhausted")
         except requests.RequestException as error:
             raise ServiceError(_failure(error, receipt)) from None
         finally:

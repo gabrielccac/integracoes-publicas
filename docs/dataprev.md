@@ -54,6 +54,19 @@ tarde: o silêncio do portal vem em rajada, então repetir em sequência herda a
 
 Códigos passageiros ficam em `TRANSIENT_CODES`; falha de credencial não é repetida.
 
+## Teto de tempo por leitura
+
+O cliente insiste em erro de rede, mas dentro de dois tetos que impedem execução de
+duração imprevisível:
+
+| constante | valor | por quê |
+|---|---|---|
+| `NETWORK_BUDGET_SECONDS` | 60 s | quatro leituras de 60 s com espera dobrando gastaram 612 s em execução real de 2026-12-08 |
+| `READ_BUDGET_SECONDS` | 90 s | o comprovante gotejou bytes por 15 min sem estourar o timeout por leitura |
+
+Passar do orçamento de rede devolve o erro original; passar do orçamento de corpo
+devolve `read_budget_exhausted`, que não é repetido no fluxo.
+
 ## Recibo
 
 `receipt.json` nunca traz senha, token ou CPF completo. Traz:
