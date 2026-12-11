@@ -1,4 +1,4 @@
-import { mkdir, open } from 'node:fs/promises';
+import { mkdir, open, unlink, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -23,6 +23,22 @@ export const payloadSchema = z.object({
 
 const base = 'https://cad-api.tse.jus.br';
 const maxPdfBytes = 10 * 1024 * 1024;
+
+export async function garantirDiretorio(outputDir = process.env.TSE_OUTPUT_DIR || './certidoes') {
+  const directory = resolve(outputDir);
+  try {
+    await mkdir(directory, { recursive: true, mode: 0o700 });
+    const prova = resolve(directory, `.escrita-${randomUUID()}`);
+    await writeFile(prova, 'ok', { mode: 0o600 });
+    await unlink(prova);
+  } catch (error) {
+    const negado = new Error(`O diretório de saída não aceita escrita: ${directory}`);
+    negado.code = 'output_dir_unwritable';
+    negado.cause = error;
+    throw negado;
+  }
+  return directory;
+}
 
 export async function salvarPdf(pdf, outputDir = process.env.TSE_OUTPUT_DIR || './certidoes') {
   if (pdf.length > maxPdfBytes) throw new Error('O PDF excede o limite de 10 MiB.');

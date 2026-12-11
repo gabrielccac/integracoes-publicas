@@ -19,7 +19,7 @@ const enums = {
   capture_code: ['capture_grid_count', 'capture_grid_hidden', 'capture_grid_handles', 'capture_tile_hidden', 'capture_tile_box', 'capture_tile_moved', 'capture_grid_changed', 'capture_grid_replaced', 'capture_screenshot_timeout', 'capture_frame_detached', 'capture_browser_closed', 'capture_geometry_changed', 'capture_other'],
   solver_reason: ['solver_indisponivel', 'capture_unstable', 'geometria_alterada', 'selecao_nao_confirmada', 'limite_de_rodadas', 'diagnostic_write_failed', 'diagnostic_limit'],
   diagnosis: ['nao_classificado', 'recusa_de_borda', 'captcha', 'dados_cadastrais', 'autorizacao'],
-  error_code: ['startup_failed', 'auth_rejected', 'no_access_token', 'api_header_missing', 'pdf_rejected', 'invalid_pdf', 'transport_or_timeout', 'solver_indisponivel', 'geometria_alterada', 'selecao_nao_confirmada', 'limite_de_rodadas', 'vision_http', 'vision_invalid', 'vision_transport', 'vision_timeout', 'vision_cancelled', 'vision_configuration'],
+  error_code: ['startup_failed', 'auth_rejected', 'no_access_token', 'api_header_missing', 'pdf_rejected', 'invalid_pdf', 'transport_or_timeout', 'solver_indisponivel', 'geometria_alterada', 'selecao_nao_confirmada', 'limite_de_rodadas', 'vision_http', 'vision_invalid', 'vision_transport', 'vision_timeout', 'vision_cancelled', 'vision_configuration', 'output_dir_unwritable'],
   solver_status: ['manual', 'interrompido', 'aceito']
 };
 enums.error_code.push('capture_unstable', 'diagnostic_write_failed', 'diagnostic_limit', 'auth_wait_timeout', 'auth_wait_failed', 'pdf_wait_timeout', 'pdf_processing_failed');

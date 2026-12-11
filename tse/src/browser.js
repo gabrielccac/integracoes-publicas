@@ -1,6 +1,6 @@
 import { chromium, firefox, webkit } from 'playwright';
 import { randomUUID } from 'node:crypto';
-import { eleitorSchema, salvarPdf } from './tse.js';
+import { eleitorSchema, garantirDiretorio, salvarPdf } from './tse.js';
 import { solveBrowserChallenge } from './challenge.js';
 import { launchSeleniumBaseBrowser } from './launch.js';
 import { CHROME_BACKGROUND_ARGS } from './browser-flags.js';
@@ -59,6 +59,9 @@ export class CertificateBrowserClient {
     session.log.event('emission.started');
     this.sessions.set(sessao, session);
     try {
+      // O diretório é conferido antes do navegador: em 11/12 o PDF chegou com 200 e o
+      // fluxo morreu em EACCES ao gravar, reportado como falha de transporte.
+      await garantirDiretorio(this.outputDir);
       if (this.diagnosticDir) session.recorder = await createChallengeRecorder(join(this.diagnosticDir, sessao));
       session.browser = await this.browserType.launch({
         ...(this.engine !== 'chromium' || this.channel === 'chromium' ? {} : { channel: this.channel }),
@@ -229,7 +232,7 @@ export class CertificateBrowserClient {
       return this.getSession(sessao);
     } catch (error) {
       const diagnosticCode = ['diagnostic_write_failed', 'diagnostic_limit'].includes(error?.code) ? error.code : undefined;
-      const failureCode = ['target_forbidden', 'form_http_error'].includes(error?.code) ? error.code : diagnosticCode || 'startup_failed';
+      const failureCode = ['target_forbidden', 'form_http_error', 'output_dir_unwritable'].includes(error?.code) ? error.code : diagnosticCode || 'startup_failed';
       const formError = error?.http ? (error.http === 403 ? 'http_403' : error.http === 429 ? 'http_429' : 'http_other')
         : error?.name === 'TimeoutError' ? 'timeout'
         : /net::|ERR_/i.test(String(error?.message)) ? 'navigation'
@@ -367,7 +370,12 @@ export class CertificateBrowserClient {
       if (session.status !== 'cancelado') {
         session.status = 'erro';
         session.erro = 'Não foi possível concluir a emissão. O CAPTCHA pode estar pendente, o prazo pode ter terminado ou a conexão ter falhado. Não há repetição automática.';
-        session.log.event('emission.failed', { phase: authenticated ? 'pdf' : 'auth', error_code: error?.name === 'TimeoutError' ? authenticated ? 'pdf_wait_timeout' : 'auth_wait_timeout' : authenticated ? 'pdf_processing_failed' : 'auth_wait_failed', outcome: 'error' });
+        const sistema = ['EACCES', 'ENOENT', 'EROFS', 'EPERM', 'ENOSPC'].includes(error?.code);
+        const codigo = error?.code === 'output_dir_unwritable' || sistema ? 'output_dir_unwritable'
+          : error?.name === 'TimeoutError' ? (authenticated ? 'pdf_wait_timeout' : 'auth_wait_timeout')
+          : authenticated ? 'pdf_processing_failed' : 'auth_wait_failed';
+        if (codigo === 'output_dir_unwritable') session.erro = 'O diretório de saída não aceita escrita; nenhum PDF foi gravado.';
+        session.log.event('emission.failed', { phase: authenticated ? 'pdf' : 'auth', error_code: codigo, outcome: 'error' });
       }
     } finally {
       session.controller.abort();
