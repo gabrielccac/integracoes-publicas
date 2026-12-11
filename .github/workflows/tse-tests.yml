@@ -1,0 +1,27 @@
+name: tse-tests
+
+on:
+  push:
+    paths:
+      - "tse/**"
+      - ".github/workflows/tse-tests.yml"
+  pull_request:
+    paths:
+      - "tse/**"
+      - ".github/workflows/tse-tests.yml"
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tse/package-lock.json
+      - run: npm ci
+      - run: npm test

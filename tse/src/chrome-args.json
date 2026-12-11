@@ -1,0 +1,11 @@
+[
+  "--disable-features=OptimizationHints,OptimizationGuideModelDownloading,MediaRouter",
+  "--disable-component-update",
+  "--disable-spell-checking",
+  "--disable-background-networking",
+  "--disable-default-apps",
+  "--disable-domain-reliability",
+  "--disable-sync",
+  "--metrics-recording-only",
+  "--no-pings"
+]

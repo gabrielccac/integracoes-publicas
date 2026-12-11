@@ -1,0 +1,5606 @@
+{
+  "origem": "execuções reais contra o portal do CadÚnico",
+  "execucoes": 130,
+  "sucessos": 80,
+  "lotes": [
+    {
+      "lote": "ab-baseline",
+      "execucoes": 4,
+      "sucessos": 1,
+      "total_mediano_s": 57.7,
+      "fases_medianas_s": {
+        "browser_start": 3.3,
+        "gateway": 2.8,
+        "cpf": 6.4,
+        "captcha": 27.1,
+        "password": 7.0,
+        "token": 0.4,
+        "identity": 0.5
+      },
+      "codigos_de_falha": [
+        "identity_failed",
+        "token_not_captured"
+      ]
+    },
+    {
+      "lote": "ab-new",
+      "execucoes": 4,
+      "sucessos": 3,
+      "total_mediano_s": 51.0,
+      "fases_medianas_s": {
+        "browser_start": 2.5,
+        "gateway": 3.4,
+        "cpf": 6.7,
+        "captcha": 22.5,
+        "password": 7.0,
+        "token": 0.4,
+        "identity": 0.5
+      },
+      "codigos_de_falha": [
+        "token_not_captured"
+      ]
+    },
+    {
+      "lote": "cap",
+      "execucoes": 4,
+      "sucessos": 1,
+      "total_mediano_s": 57.4,
+      "fases_medianas_s": {
+        "browser_start": 7.1,
+        "gateway": 2.6,
+        "cpf": 6.9,
+        "captcha": 22.3,
+        "password": 7.1,
+        "token": 0.4,
+        "identity": 0.5
+      },
+      "codigos_de_falha": [
+        "captcha_not_accepted",
+        "token_not_captured"
+      ]
+    },
+    {
+      "lote": "cap2",
+      "execucoes": 3,
+      "sucessos": 3,
+      "total_mediano_s": 70.5,
+      "fases_medianas_s": {
+        "browser_start": 2.1,
+        "gateway": 2.2,
+        "cpf": 6.4,
+        "captcha": 22.3,
+        "password": 7.1,
+        "token": 0.3,
+        "identity": 0.5
+      },
+      "codigos_de_falha": []
+    },
+    {
+      "lote": "clean",
+      "execucoes": 5,
+      "sucessos": 5,
+      "total_mediano_s": 45.7,
+      "fases_medianas_s": {
+        "browser_start": 3.6,
+        "gateway": 3.1,
+        "cpf": 4.2,
+        "captcha": 19.2,
+        "password": 4.9,
+        "token": 0.5,
+        "identity": 0.6
+      },
+      "codigos_de_falha": []
+    },
+    {
+      "lote": "diag",
+      "execucoes": 6,
+      "sucessos": 2,
+      "total_mediano_s": 59.6,
+      "fases_medianas_s": {
+        "browser_start": 5.1,
+        "gateway": 3.3,
+        "cpf": 6.8,
+        "captcha": 27.4,
+        "password": 7.8,
+        "token": 0.7,
+        "identity": 0.6
+      },
+      "codigos_de_falha": [
+        "identity_failed",
+        "ok",
+        "token_not_captured"
+      ]
+    },
+    {
+      "lote": "docker",
+      "execucoes": 1,
+      "sucessos": 1,
+      "total_mediano_s": 58.9,
+      "fases_medianas_s": {
+        "browser_start": 3.6,
+        "gateway": 3.9,
+        "cpf": 5.5,
+        "captcha": 26.6,
+        "password": 8.3,
+        "token": 0.4,
+        "identity": 1.2
+      },
+      "codigos_de_falha": []
+    },
+    {
+      "lote": "e2",
+      "execucoes": 4,
+      "sucessos": 1,
+      "total_mediano_s": 65.3,
+      "fases_medianas_s": {
+        "browser_start": 5.2,
+        "gateway": 4.3,
+        "cpf": 7.0,
+        "captcha": 30.9,
+        "password": 7.5,
+        "token": 0.9,
+        "identity": 0.9
+      },
+      "codigos_de_falha": [
+        "browser_error",
+        "captcha_not_accepted",
+        "ok"
+      ]
+    },
+    {
+      "lote": "eval",
+      "execucoes": 5,
+      "sucessos": 2,
+      "total_mediano_s": 50.7,
+      "fases_medianas_s": {
+        "browser_start": 2.7,
+        "gateway": 2.3,
+        "cpf": 6.5,
+        "captcha": 22.1,
+        "password": 6.8,
+        "token": 0.4,
+        "identity": 0.5
+      },
+      "codigos_de_falha": [
+        "identity_failed",
+        "ok"
+      ]
+    },
+    {
+      "lote": "fast",
+      "execucoes": 5,
+      "sucessos": 4,
+      "total_mediano_s": 52.8,
+      "fases_medianas_s": {
+        "browser_start": 4.5,
+        "gateway": 4.4,
+        "cpf": 4.5,
+        "captcha": 19.2,
+        "password": 4.9,
+        "token": 0.7,
+        "identity": 0.6
+      },
+      "codigos_de_falha": [
+        "token_not_captured"
+      ]
+    },
+    {
+      "lote": "mem",
+      "execucoes": 7,
+      "sucessos": 3,
+      "total_mediano_s": 88.4,
+      "fases_medianas_s": {
+        "browser_start": 10.9,
+        "gateway": 5.5,
+        "cpf": 6.7,
+        "captcha": 35.7,
+        "password": 7.1,
+        "token": 2.8,
+        "identity": 4.9
+      },
+      "codigos_de_falha": [
+        "captcha_not_accepted",
+        "dataprev_login_runtime_error",
+        "token_not_captured"
+      ]
+    },
+    {
+      "lote": "opt",
+      "execucoes": 5,
+      "sucessos": 2,
+      "total_mediano_s": 56.1,
+      "fases_medianas_s": {
+        "browser_start": 2.2,
+        "gateway": 2.8,
+        "cpf": 7.0,
+        "captcha": 19.5,
+        "password": 6.9,
+        "token": 0.4,
+        "identity": 4.2
+      },
+      "codigos_de_falha": [
+        "token_not_captured"
+      ]
+    },
+    {
+      "lote": "out",
+      "execucoes": 1,
+      "sucessos": 0,
+      "total_mediano_s": null,
+      "fases_medianas_s": {},
+      "codigos_de_falha": [
+        "ok"
+      ]
+    },
+    {
+      "lote": "r1",
+      "execucoes": 10,
+      "sucessos": 10,
+      "total_mediano_s": 70.2,
+      "fases_medianas_s": {
+        "browser_start": 2.1,
+        "gateway": 2.2,
+        "cpf": 6.6,
+        "captcha": 17.0,
+        "password": 6.6,
+        "token": 0.4,
+        "identity": 0.6
+      },
+      "codigos_de_falha": []
+    },
+    {
+      "lote": "r2",
+      "execucoes": 8,
+      "sucessos": 7,
+      "total_mediano_s": 106.6,
+      "fases_medianas_s": {
+        "browser_start": 6.6,
+        "gateway": 5.2,
+        "cpf": 9.0,
+        "captcha": 49.1,
+        "password": 9.2,
+        "token": 1.1,
+        "identity": 4.9
+      },
+      "codigos_de_falha": [
+        "captcha_not_accepted"
+      ]
+    },
+    {
+      "lote": "r2c",
+      "execucoes": 5,
+      "sucessos": 5,
+      "total_mediano_s": 41.9,
+      "fases_medianas_s": {
+        "browser_start": 2.3,
+        "gateway": 2.4,
+        "cpf": 6.3,
+        "captcha": 15.6,
+        "password": 6.6,
+        "token": 0.4,
+        "identity": 0.5
+      },
+      "codigos_de_falha": []
+    },
+    {
+      "lote": "rev",
+      "execucoes": 4,
+      "sucessos": 2,
+      "total_mediano_s": 126.7,
+      "fases_medianas_s": {
+        "browser_start": 10.3,
+        "gateway": 19.9,
+        "cpf": 7.1,
+        "captcha": 61.7,
+        "password": 10.6,
+        "token": 1.7,
+        "identity": 2.6
+      },
+      "codigos_de_falha": [
+        "captcha_not_accepted",
+        "token_not_captured"
+      ]
+    },
+    {
+      "lote": "route",
+      "execucoes": 4,
+      "sucessos": 1,
+      "total_mediano_s": 66.0,
+      "fases_medianas_s": {
+        "browser_start": 5.9,
+        "gateway": 3.1,
+        "cpf": 6.6,
+        "captcha": 34.8,
+        "password": 6.5,
+        "token": 0.5,
+        "identity": 0.6
+      },
+      "codigos_de_falha": [
+        "ok",
+        "token_not_captured"
+      ]
+    },
+    {
+      "lote": "rt",
+      "execucoes": 8,
+      "sucessos": 4,
+      "total_mediano_s": 123.8,
+      "fases_medianas_s": {
+        "browser_start": 9.0,
+        "gateway": 10.0,
+        "cpf": 10.2,
+        "captcha": 58.5,
+        "password": 10.4,
+        "token": 1.6,
+        "identity": 3.1
+      },
+      "codigos_de_falha": [
+        "browser_error",
+        "ok",
+        "token_not_captured"
+      ]
+    },
+    {
+      "lote": "run2",
+      "execucoes": 1,
+      "sucessos": 1,
+      "total_mediano_s": 75.7,
+      "fases_medianas_s": {
+        "browser_start": 3.1,
+        "gateway": 6.1,
+        "cpf": 6.4,
+        "captcha": 35.1,
+        "password": 6.1,
+        "token": 1.8,
+        "identity": 1.1
+      },
+      "codigos_de_falha": []
+    },
+    {
+      "lote": "run3",
+      "execucoes": 1,
+      "sucessos": 1,
+      "total_mediano_s": 62.0,
+      "fases_medianas_s": {
+        "browser_start": 2.8,
+        "gateway": 2.0,
+        "cpf": 6.9,
+        "captcha": 35.0,
+        "password": 6.6,
+        "token": 1.8,
+        "identity": 1.2
+      },
+      "codigos_de_falha": []
+    },
+    {
+      "lote": "sil",
+      "execucoes": 4,
+      "sucessos": 2,
+      "total_mediano_s": 86.3,
+      "fases_medianas_s": {
+        "browser_start": 3.7,
+        "gateway": 2.1,
+        "cpf": 6.6,
+        "captcha": 57.3,
+        "password": 6.9,
+        "token": 1.0,
+        "identity": 0.7
+      },
+      "codigos_de_falha": [
+        "ok",
+        "token_not_captured"
+      ]
+    },
+    {
+      "lote": "tok",
+      "execucoes": 8,
+      "sucessos": 2,
+      "total_mediano_s": 67.3,
+      "fases_medianas_s": {
+        "browser_start": 6.1,
+        "gateway": 5.3,
+        "cpf": 7.0,
+        "captcha": 31.1,
+        "password": 7.3,
+        "token": 1.0,
+        "identity": 0.8
+      },
+      "codigos_de_falha": [
+        "captcha_not_accepted",
+        "dataprev_login_runtime_error",
+        "ok",
+        "token_not_captured"
+      ]
+    },
+    {
+      "lote": "tw",
+      "execucoes": 4,
+      "sucessos": 2,
+      "total_mediano_s": 69.8,
+      "fases_medianas_s": {
+        "browser_start": 5.5,
+        "gateway": 4.9,
+        "cpf": 6.9,
+        "captcha": 32.8,
+        "password": 7.7,
+        "token": 0.7,
+        "identity": 0.7
+      },
+      "codigos_de_falha": [
+        "ok",
+        "token_not_captured"
+      ]
+    },
+    {
+      "lote": "v5",
+      "execucoes": 5,
+      "sucessos": 5,
+      "total_mediano_s": 74.5,
+      "fases_medianas_s": {
+        "browser_start": 3.2,
+        "gateway": 4.3,
+        "cpf": 6.7,
+        "captcha": 34.0,
+        "password": 7.1,
+        "token": 0.4,
+        "identity": 0.8
+      },
+      "codigos_de_falha": []
+    },
+    {
+      "lote": "win",
+      "execucoes": 4,
+      "sucessos": 1,
+      "total_mediano_s": 75.1,
+      "fases_medianas_s": {
+        "browser_start": 6.1,
+        "gateway": 3.6,
+        "cpf": 6.6,
+        "captcha": 40.7,
+        "password": 7.1,
+        "token": 1.2,
+        "identity": 0.7
+      },
+      "codigos_de_falha": [
+        "identity_failed",
+        "token_not_captured"
+      ]
+    },
+    {
+      "lote": "x10",
+      "execucoes": 10,
+      "sucessos": 9,
+      "total_mediano_s": 47.1,
+      "fases_medianas_s": {
+        "browser_start": 2.4,
+        "gateway": 2.4,
+        "cpf": 6.5,
+        "captcha": 16.3,
+        "password": 7.0,
+        "token": 0.3,
+        "identity": 0.5
+      },
+      "codigos_de_falha": [
+        "captcha_selection_not_confirmed"
+      ]
+    }
+  ],
+  "linhas": [
+    {
+      "lote": "ab-baseline",
+      "execucao": "ab-baseline-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 57656,
+      "fases_ms": {
+        "browser_start": 3337,
+        "gateway": 2757,
+        "cpf": 6367,
+        "captcha": 27114,
+        "password": 6981,
+        "token": 430,
+        "identity": 480
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.2,
+        7.1
+      ],
+      "captcha_click_s": [
+        6.4,
+        6.1
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          57656
+        ]
+      ],
+      "documento_ms": 3854,
+      "documento_bytes": 807796,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "ab-baseline",
+      "execucao": "ab-baseline-2",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 86769,
+      "fases_ms": {
+        "browser_start": 2068,
+        "gateway": 2118,
+        "cpf": 6462,
+        "captcha": 28723,
+        "password": 6472,
+        "token": 40918,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        6.5,
+        6.6
+      ],
+      "captcha_click_s": [
+        5.5,
+        5.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          86769
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "ab-baseline",
+      "execucao": "ab-baseline-3",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 80731,
+      "fases_ms": {
+        "browser_start": 2388,
+        "gateway": 2974,
+        "cpf": 6218,
+        "captcha": 22127,
+        "password": 6558,
+        "token": 40456,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.4,
+        3.2
+      ],
+      "captcha_click_s": [
+        5.8,
+        5.4
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          80731
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "ab-baseline",
+      "execucao": "ab-baseline-4",
+      "sucesso": false,
+      "codigo": "identity_failed",
+      "total_ms": 47704,
+      "fases_ms": {
+        "browser_start": 2875,
+        "gateway": 3896,
+        "cpf": 6828,
+        "captcha": 23979,
+        "password": 6667,
+        "token": 421,
+        "identity": 3027
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.7,
+        3.1
+      ],
+      "captcha_click_s": [
+        6.3,
+        6.1
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "identity_failed",
+          47704
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "ab-new",
+      "execucao": "ab-new-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 47589,
+      "fases_ms": {
+        "browser_start": 2207,
+        "gateway": 2406,
+        "cpf": 6700,
+        "captcha": 20830,
+        "password": 6999,
+        "token": 335,
+        "identity": 486
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.9,
+        2.7
+      ],
+      "captcha_click_s": [
+        5.4,
+        5.3
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          47589
+        ]
+      ],
+      "documento_ms": 3811,
+      "documento_bytes": 807836,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "ab-new",
+      "execucao": "ab-new-2",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 81422,
+      "fases_ms": {
+        "browser_start": 3407,
+        "gateway": 2057,
+        "cpf": 6227,
+        "captcha": 22228,
+        "password": 6798,
+        "token": 40697,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.9,
+        3.0
+      ],
+      "captcha_click_s": [
+        5.4,
+        4.8
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          81422
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "ab-new",
+      "execucao": "ab-new-3",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 55015,
+      "fases_ms": {
+        "browser_start": 2488,
+        "gateway": 3449,
+        "cpf": 6742,
+        "captcha": 25388,
+        "password": 7124,
+        "token": 370,
+        "identity": 492
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.8,
+        5.2
+      ],
+      "captcha_click_s": [
+        6.1,
+        5.8
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          55015
+        ]
+      ],
+      "documento_ms": 5116,
+      "documento_bytes": 807751,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "ab-new",
+      "execucao": "ab-new-4",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 50969,
+      "fases_ms": {
+        "browser_start": 2580,
+        "gateway": 3625,
+        "cpf": 6173,
+        "captcha": 22502,
+        "password": 6681,
+        "token": 625,
+        "identity": 592
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.1,
+        4.8
+      ],
+      "captcha_click_s": [
+        5.6,
+        4.7
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          50969
+        ]
+      ],
+      "documento_ms": 4345,
+      "documento_bytes": 808179,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "cap",
+      "execucao": "cap-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 57411,
+      "fases_ms": {
+        "browser_start": 7067,
+        "gateway": 2647,
+        "cpf": 6911,
+        "captcha": 22339,
+        "password": 7079,
+        "token": 389,
+        "identity": 485
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.4,
+        2.8
+      ],
+      "captcha_click_s": [
+        6.3,
+        6.3
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          57411
+        ]
+      ],
+      "documento_ms": 3789,
+      "documento_bytes": 807971,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "cap",
+      "execucao": "cap-2",
+      "sucesso": false,
+      "codigo": "captcha_not_accepted",
+      "total_ms": 51652,
+      "fases_ms": {
+        "browser_start": 2136,
+        "gateway": 2162,
+        "cpf": 6522,
+        "captcha": 40826,
+        "password": null,
+        "token": null,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        6.0,
+        6.2,
+        2.3
+      ],
+      "captcha_click_s": [
+        7.1,
+        4.7,
+        6.4
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "captcha_not_accepted",
+          51652
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "cap",
+      "execucao": "cap-3",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 165030,
+      "fases_ms": {
+        "browser_start": 3066,
+        "gateway": 1995,
+        "cpf": 6559,
+        "captcha": 105482,
+        "password": 7402,
+        "token": 40518,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.0,
+        86.1
+      ],
+      "captcha_click_s": [
+        6.2,
+        6.2
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          165030
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "cap",
+      "execucao": "cap-4",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 83656,
+      "fases_ms": {
+        "browser_start": 2204,
+        "gateway": 2128,
+        "cpf": 6355,
+        "captcha": 25743,
+        "password": 6518,
+        "token": 40701,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.1,
+        7.9
+      ],
+      "captcha_click_s": [
+        5.6,
+        5.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          83656
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "cap2",
+      "execucao": "cap2-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 70479,
+      "fases_ms": {
+        "browser_start": 2073,
+        "gateway": 2759,
+        "cpf": 6372,
+        "captcha": 22280,
+        "password": 7130,
+        "token": 291,
+        "identity": 494
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.1,
+        3.6
+      ],
+      "captcha_click_s": [
+        5.5,
+        5.4
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          70479
+        ]
+      ],
+      "documento_ms": 7784,
+      "documento_bytes": 807995,
+      "token_apos_documento_ms": 627
+    },
+    {
+      "lote": "cap2",
+      "execucao": "cap2-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 47075,
+      "fases_ms": {
+        "browser_start": 2573,
+        "gateway": 2181,
+        "cpf": 6159,
+        "captcha": 21107,
+        "password": 6495,
+        "token": 264,
+        "identity": 542
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.3,
+        1.9
+      ],
+      "captcha_click_s": [
+        6.2,
+        5.2
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          47075
+        ]
+      ],
+      "documento_ms": 3942,
+      "documento_bytes": 807921,
+      "token_apos_documento_ms": 631
+    },
+    {
+      "lote": "cap2",
+      "execucao": "cap2-3",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 70749,
+      "fases_ms": {
+        "browser_start": 1934,
+        "gateway": 2099,
+        "cpf": 7138,
+        "captcha": 25383,
+        "password": 7213,
+        "token": 349,
+        "identity": 613
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.6,
+        4.8
+      ],
+      "captcha_click_s": [
+        6.1,
+        6.1
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          70749
+        ]
+      ],
+      "documento_ms": 4681,
+      "documento_bytes": 807918,
+      "token_apos_documento_ms": 645
+    },
+    {
+      "lote": "clean",
+      "execucao": "clean-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 41947,
+      "fases_ms": {
+        "browser_start": 4009,
+        "gateway": 3135,
+        "cpf": 4470,
+        "captcha": 16980,
+        "password": 5346,
+        "token": 587,
+        "identity": 736
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.4,
+        4.1
+      ],
+      "captcha_click_s": [
+        3.0,
+        2.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          41947
+        ]
+      ],
+      "documento_ms": 4097,
+      "documento_bytes": 807575,
+      "token_apos_documento_ms": 992
+    },
+    {
+      "lote": "clean",
+      "execucao": "clean-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 89953,
+      "fases_ms": {
+        "browser_start": 3730,
+        "gateway": 2919,
+        "cpf": 4211,
+        "captcha": 33780,
+        "password": 4849,
+        "token": 517,
+        "identity": 3029
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        6.5,
+        6.6
+      ],
+      "captcha_click_s": [
+        3.1,
+        2.5
+      ],
+      "tentativas": 2,
+      "codigos_por_tentativa": [
+        [
+          "captcha_challenge_missing",
+          27384
+        ],
+        [
+          null,
+          62569
+        ]
+      ],
+      "documento_ms": 4031,
+      "documento_bytes": 807619,
+      "token_apos_documento_ms": 746
+    },
+    {
+      "lote": "clean",
+      "execucao": "clean-3",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 43940,
+      "fases_ms": {
+        "browser_start": 2949,
+        "gateway": 2526,
+        "cpf": 4468,
+        "captcha": 21102,
+        "password": 5057,
+        "token": 597,
+        "identity": 553
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.5,
+        2.1
+      ],
+      "captcha_click_s": [
+        3.0,
+        2.9
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          43940
+        ]
+      ],
+      "documento_ms": 4115,
+      "documento_bytes": 807711,
+      "token_apos_documento_ms": 779
+    },
+    {
+      "lote": "clean",
+      "execucao": "clean-4",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 87031,
+      "fases_ms": {
+        "browser_start": 2502,
+        "gateway": 3831,
+        "cpf": 4037,
+        "captcha": 18622,
+        "password": 4610,
+        "token": 441,
+        "identity": 548
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.8,
+        3.5
+      ],
+      "captcha_click_s": [
+        3.0,
+        2.7
+      ],
+      "tentativas": 2,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          45737
+        ],
+        [
+          null,
+          41294
+        ]
+      ],
+      "documento_ms": 4101,
+      "documento_bytes": 807886,
+      "token_apos_documento_ms": 659
+    },
+    {
+      "lote": "clean",
+      "execucao": "clean-5",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 45687,
+      "fases_ms": {
+        "browser_start": 3569,
+        "gateway": 3653,
+        "cpf": 4083,
+        "captcha": 19182,
+        "password": 4928,
+        "token": 494,
+        "identity": 519
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.8,
+        3.5
+      ],
+      "captcha_click_s": [
+        3.1,
+        2.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          45687
+        ]
+      ],
+      "documento_ms": 4155,
+      "documento_bytes": 807532,
+      "token_apos_documento_ms": 700
+    },
+    {
+      "lote": "diag",
+      "execucao": "diag-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 59871,
+      "fases_ms": {
+        "browser_start": 7017,
+        "gateway": 4020,
+        "cpf": 6530,
+        "captcha": 25525,
+        "password": 7886,
+        "token": 438,
+        "identity": 562
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.7,
+        2.9
+      ],
+      "captcha_click_s": [
+        6.6,
+        5.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          59871
+        ]
+      ],
+      "documento_ms": 3950,
+      "documento_bytes": 807592,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "diag",
+      "execucao": "diag-2",
+      "sucesso": false,
+      "codigo": "ok",
+      "total_ms": 64328,
+      "fases_ms": {
+        "browser_start": 2956,
+        "gateway": 3683,
+        "cpf": 6767,
+        "captcha": 33549,
+        "password": 6354,
+        "token": 443,
+        "identity": 3087
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        3.8,
+        4.9,
+        3.7
+      ],
+      "captcha_click_s": [
+        null,
+        6.6,
+        6.4
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "upstream_empty_response",
+          64328
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "diag",
+      "execucao": "diag-3",
+      "sucesso": false,
+      "codigo": "identity_failed",
+      "total_ms": 59294,
+      "fases_ms": {
+        "browser_start": 3281,
+        "gateway": 3135,
+        "cpf": 6716,
+        "captcha": 35471,
+        "password": 7071,
+        "token": 550,
+        "identity": 3059
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        2.6,
+        3.2,
+        4.2
+      ],
+      "captcha_click_s": [
+        null,
+        6.4,
+        6.3
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "identity_failed",
+          59294
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "diag",
+      "execucao": "diag-4",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 90404,
+      "fases_ms": {
+        "browser_start": 3003,
+        "gateway": 2497,
+        "cpf": 6933,
+        "captcha": 30481,
+        "password": 6801,
+        "token": 40676,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        3.0,
+        3.5,
+        2.7
+      ],
+      "captcha_click_s": [
+        null,
+        6.3,
+        6.3
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          90404
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "diag",
+      "execucao": "diag-5",
+      "sucesso": false,
+      "codigo": "identity_failed",
+      "total_ms": 52401,
+      "fases_ms": {
+        "browser_start": 3101,
+        "gateway": 2958,
+        "cpf": 7084,
+        "captcha": 28757,
+        "password": 6808,
+        "token": 582,
+        "identity": 3101
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        3.1,
+        2.9,
+        4.8
+      ],
+      "captcha_click_s": [
+        null,
+        5.6,
+        5.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "identity_failed",
+          52401
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "diag",
+      "execucao": "diag-6",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 59309,
+      "fases_ms": {
+        "browser_start": 3174,
+        "gateway": 2592,
+        "cpf": 7067,
+        "captcha": 29314,
+        "password": 7804,
+        "token": 872,
+        "identity": 652
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        3.2,
+        4.2,
+        4.0
+      ],
+      "captcha_click_s": [
+        null,
+        6.2,
+        4.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          59309
+        ]
+      ],
+      "documento_ms": 3928,
+      "documento_bytes": 807675,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "docker",
+      "execucao": "docker-out",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 58852,
+      "fases_ms": {
+        "browser_start": 3610,
+        "gateway": 3859,
+        "cpf": 5450,
+        "captcha": 26567,
+        "password": 8303,
+        "token": 384,
+        "identity": 1190
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        3.0,
+        3.5,
+        4.1
+      ],
+      "captcha_click_s": [
+        null,
+        6.3,
+        5.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          58852
+        ]
+      ],
+      "documento_ms": 5416,
+      "documento_bytes": 807429,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "e2",
+      "execucao": "e2-1",
+      "sucesso": false,
+      "codigo": "ok",
+      "total_ms": 40416,
+      "fases_ms": {
+        "browser_start": 7574,
+        "gateway": 5389,
+        "cpf": 7414,
+        "captcha": 4058,
+        "password": 7628,
+        "token": 849,
+        "identity": 645
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 0,
+      "captcha_solve_s": [],
+      "captcha_click_s": [],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "upstream_empty_response",
+          40416
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "e2",
+      "execucao": "e2-2",
+      "sucesso": false,
+      "codigo": "captcha_not_accepted",
+      "total_ms": 82596,
+      "fases_ms": {
+        "browser_start": 5099,
+        "gateway": 3114,
+        "cpf": 7488,
+        "captcha": 66867,
+        "password": null,
+        "token": null,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        4.7,
+        2.8,
+        3.0
+      ],
+      "captcha_click_s": [
+        9.7,
+        5.4,
+        6.4
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "captcha_not_accepted",
+          82596
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "e2",
+      "execucao": "e2-3",
+      "sucesso": false,
+      "codigo": "browser_error",
+      "total_ms": 47444,
+      "fases_ms": {
+        "browser_start": 6810,
+        "gateway": 4587,
+        "cpf": 7960,
+        "captcha": 28062,
+        "password": null,
+        "token": null,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 0,
+      "captcha_solve_s": [],
+      "captcha_click_s": [],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "browser_error",
+          47444
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "e2",
+      "execucao": "e2-4",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 65333,
+      "fases_ms": {
+        "browser_start": 5237,
+        "gateway": 4316,
+        "cpf": 6957,
+        "captcha": 30910,
+        "password": 7525,
+        "token": 939,
+        "identity": 863
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        4.0,
+        4.5
+      ],
+      "captcha_click_s": [
+        5.8,
+        5.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          65333
+        ]
+      ],
+      "documento_ms": 4641,
+      "documento_bytes": 808169,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "eval",
+      "execucao": "eval-2",
+      "sucesso": false,
+      "codigo": "ok",
+      "total_ms": 65562,
+      "fases_ms": {
+        "browser_start": 5235,
+        "gateway": 4683,
+        "cpf": 8162,
+        "captcha": 32185,
+        "password": 7210,
+        "token": 3276,
+        "identity": 695
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        4.0,
+        4.3,
+        5.1
+      ],
+      "captcha_click_s": [
+        null,
+        6.1,
+        6.1
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "upstream_empty_response",
+          65562
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "eval",
+      "execucao": "eval-3",
+      "sucesso": false,
+      "codigo": "identity_failed",
+      "total_ms": 45789,
+      "fases_ms": {
+        "browser_start": 2985,
+        "gateway": 2915,
+        "cpf": 7072,
+        "captcha": 22168,
+        "password": 7224,
+        "token": 359,
+        "identity": 3045
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.3,
+        3.9
+      ],
+      "captcha_click_s": [
+        5.7,
+        4.8
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "identity_failed",
+          45789
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "eval",
+      "execucao": "eval-4",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 51323,
+      "fases_ms": {
+        "browser_start": 2326,
+        "gateway": 2315,
+        "cpf": 6367,
+        "captcha": 21881,
+        "password": 6821,
+        "token": 410,
+        "identity": 559
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.4,
+        2.9
+      ],
+      "captcha_click_s": [
+        6.4,
+        5.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          51323
+        ]
+      ],
+      "documento_ms": 3966,
+      "documento_bytes": 807620,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "eval",
+      "execucao": "eval-5",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 50039,
+      "fases_ms": {
+        "browser_start": 3138,
+        "gateway": 2328,
+        "cpf": 6690,
+        "captcha": 22366,
+        "password": 6799,
+        "token": 471,
+        "identity": 514
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        4.0,
+        2.8
+      ],
+      "captcha_click_s": [
+        5.4,
+        5.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          50039
+        ]
+      ],
+      "documento_ms": 3887,
+      "documento_bytes": 808041,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "eval",
+      "execucao": "eval-6",
+      "sucesso": false,
+      "codigo": "ok",
+      "total_ms": 46042,
+      "fases_ms": {
+        "browser_start": 3079,
+        "gateway": 3255,
+        "cpf": 6597,
+        "captcha": 22207,
+        "password": 6091,
+        "token": 453,
+        "identity": 515
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.7,
+        3.7
+      ],
+      "captcha_click_s": [
+        5.6,
+        5.4
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "upstream_empty_response",
+          46042
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "fast",
+      "execucao": "fast-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 56240,
+      "fases_ms": {
+        "browser_start": 7200,
+        "gateway": 4425,
+        "cpf": 5047,
+        "captcha": 22933,
+        "password": 5153,
+        "token": 1290,
+        "identity": 898
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.2,
+        3.1
+      ],
+      "captcha_click_s": [
+        3.8,
+        3.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          56240
+        ]
+      ],
+      "documento_ms": 5338,
+      "documento_bytes": 807822,
+      "token_apos_documento_ms": 1011
+    },
+    {
+      "lote": "fast",
+      "execucao": "fast-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 49327,
+      "fases_ms": {
+        "browser_start": 4769,
+        "gateway": 4440,
+        "cpf": 4654,
+        "captcha": 19883,
+        "password": 4945,
+        "token": 743,
+        "identity": 588
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.8,
+        4.6
+      ],
+      "captcha_click_s": [
+        3.4,
+        2.4
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          49327
+        ]
+      ],
+      "documento_ms": 4201,
+      "documento_bytes": 807938,
+      "token_apos_documento_ms": 813
+    },
+    {
+      "lote": "fast",
+      "execucao": "fast-3",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 43590,
+      "fases_ms": {
+        "browser_start": 4233,
+        "gateway": 4391,
+        "cpf": 4323,
+        "captcha": 17809,
+        "password": 4939,
+        "token": 682,
+        "identity": 505
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        1.6,
+        5.0
+      ],
+      "captcha_click_s": [
+        3.1,
+        2.9
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          43590
+        ]
+      ],
+      "documento_ms": 4126,
+      "documento_bytes": 807732,
+      "token_apos_documento_ms": 712
+    },
+    {
+      "lote": "fast",
+      "execucao": "fast-4",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 82972,
+      "fases_ms": {
+        "browser_start": 2290,
+        "gateway": 3951,
+        "cpf": 4015,
+        "captcha": 18481,
+        "password": 4730,
+        "token": 628,
+        "identity": 571
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        4.6,
+        2.1
+      ],
+      "captcha_click_s": [
+        4.1,
+        2.4
+      ],
+      "tentativas": 2,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          38936
+        ],
+        [
+          null,
+          44036
+        ]
+      ],
+      "documento_ms": 3887,
+      "documento_bytes": 807905,
+      "token_apos_documento_ms": 761
+    },
+    {
+      "lote": "fast",
+      "execucao": "fast-5",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 90848,
+      "fases_ms": {
+        "browser_start": 1845,
+        "gateway": 2242,
+        "cpf": 3960,
+        "captcha": 18900,
+        "password": 5124,
+        "token": 8545,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        4.7,
+        3.5
+      ],
+      "captcha_click_s": [
+        2.4,
+        2.8
+      ],
+      "tentativas": 2,
+      "codigos_por_tentativa": [
+        [
+          "upstream_empty_response",
+          50227
+        ],
+        [
+          "token_not_captured",
+          40621
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "mem",
+      "execucao": "mem-1",
+      "sucesso": false,
+      "codigo": "dataprev_login_runtime_error",
+      "total_ms": 44017,
+      "fases_ms": {
+        "browser_start": 43803,
+        "gateway": null,
+        "cpf": null,
+        "captcha": null,
+        "password": null,
+        "token": null,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": null,
+      "captcha_rodadas": 0,
+      "captcha_solve_s": [],
+      "captcha_click_s": [],
+      "tentativas": 3,
+      "codigos_por_tentativa": [
+        [
+          "dataprev_login_runtime_error",
+          102637
+        ],
+        [
+          "dataprev_login_runtime_error",
+          55752
+        ],
+        [
+          "dataprev_login_runtime_error",
+          44017
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "mem",
+      "execucao": "mem-2",
+      "sucesso": false,
+      "codigo": "dataprev_login_runtime_error",
+      "total_ms": 63109,
+      "fases_ms": {
+        "browser_start": 52939,
+        "gateway": null,
+        "cpf": null,
+        "captcha": null,
+        "password": null,
+        "token": null,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": null,
+      "captcha_rodadas": 0,
+      "captcha_solve_s": [],
+      "captcha_click_s": [],
+      "tentativas": 3,
+      "codigos_por_tentativa": [
+        [
+          "dataprev_login_runtime_error",
+          51856
+        ],
+        [
+          "dataprev_login_runtime_error",
+          42875
+        ],
+        [
+          "dataprev_login_runtime_error",
+          63109
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "mem",
+      "execucao": "mem-3",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 81023,
+      "fases_ms": {
+        "browser_start": 10590,
+        "gateway": 11610,
+        "cpf": 6450,
+        "captcha": 36421,
+        "password": 6886,
+        "token": 9006,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        5.2,
+        2.5,
+        2.9
+      ],
+      "captcha_click_s": [
+        null,
+        6.1,
+        5.5
+      ],
+      "tentativas": 3,
+      "codigos_por_tentativa": [
+        [
+          "dataprev_login_runtime_error",
+          52085
+        ],
+        [
+          "browser_error",
+          32060
+        ],
+        [
+          "token_not_captured",
+          81023
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "mem",
+      "execucao": "mem-4",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 88427,
+      "fases_ms": {
+        "browser_start": 12954,
+        "gateway": 5464,
+        "cpf": 7526,
+        "captcha": 37720,
+        "password": 7362,
+        "token": 2774,
+        "identity": 4909
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.4,
+        3.0
+      ],
+      "captcha_click_s": [
+        5.6,
+        5.4
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          88427
+        ]
+      ],
+      "documento_ms": 5602,
+      "documento_bytes": 807804,
+      "token_apos_documento_ms": 979
+    },
+    {
+      "lote": "mem",
+      "execucao": "mem-5",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 79762,
+      "fases_ms": {
+        "browser_start": 10855,
+        "gateway": 3947,
+        "cpf": 6716,
+        "captcha": 29395,
+        "password": 7061,
+        "token": 5424,
+        "identity": 8223
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.1,
+        4.1
+      ],
+      "captcha_click_s": [
+        5.7,
+        5.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          79762
+        ]
+      ],
+      "documento_ms": 4176,
+      "documento_bytes": 807673,
+      "token_apos_documento_ms": 3233
+    },
+    {
+      "lote": "mem",
+      "execucao": "mem-6",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 99465,
+      "fases_ms": {
+        "browser_start": 5017,
+        "gateway": 7236,
+        "cpf": 6699,
+        "captcha": 35745,
+        "password": 6956,
+        "token": 837,
+        "identity": 3250
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.1,
+        3.0
+      ],
+      "captcha_click_s": [
+        5.4,
+        5.3
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          99465
+        ]
+      ],
+      "documento_ms": 11705,
+      "documento_bytes": 807403,
+      "token_apos_documento_ms": 962
+    },
+    {
+      "lote": "mem",
+      "execucao": "mem-7",
+      "sucesso": false,
+      "codigo": "captcha_not_accepted",
+      "total_ms": 81033,
+      "fases_ms": {
+        "browser_start": 6369,
+        "gateway": 9245,
+        "cpf": 6959,
+        "captcha": 58429,
+        "password": null,
+        "token": null,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        4.3,
+        4.1,
+        4.2
+      ],
+      "captcha_click_s": [
+        10.5,
+        5.4,
+        4.8
+      ],
+      "tentativas": 3,
+      "codigos_por_tentativa": [
+        [
+          "browser_error",
+          22462
+        ],
+        [
+          "token_not_captured",
+          76498
+        ],
+        [
+          "captcha_not_accepted",
+          81033
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "opt",
+      "execucao": "opt-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 54318,
+      "fases_ms": {
+        "browser_start": 2257,
+        "gateway": 2870,
+        "cpf": 7140,
+        "captcha": 19219,
+        "password": 6700,
+        "token": 400,
+        "identity": 513
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        5.8,
+        3.1
+      ],
+      "captcha_click_s": [
+        3.1,
+        2.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          54318
+        ]
+      ],
+      "documento_ms": 3999,
+      "documento_bytes": 808032,
+      "token_apos_documento_ms": 750
+    },
+    {
+      "lote": "opt",
+      "execucao": "opt-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 57839,
+      "fases_ms": {
+        "browser_start": 2075,
+        "gateway": 2778,
+        "cpf": 6804,
+        "captcha": 19724,
+        "password": 7173,
+        "token": 349,
+        "identity": 7899
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.9,
+        6.4
+      ],
+      "captcha_click_s": [
+        2.7,
+        2.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          57839
+        ]
+      ],
+      "documento_ms": 7225,
+      "documento_bytes": 807546,
+      "token_apos_documento_ms": 640
+    },
+    {
+      "lote": "opt",
+      "execucao": "opt-3",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 42511,
+      "fases_ms": {
+        "browser_start": 2152,
+        "gateway": 2366,
+        "cpf": 6038,
+        "captcha": 17028,
+        "password": 6518,
+        "token": 8403,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.1,
+        4.7
+      ],
+      "captcha_click_s": [
+        2.4,
+        2.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          42511
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "opt",
+      "execucao": "opt-4",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 49088,
+      "fases_ms": {
+        "browser_start": 2320,
+        "gateway": 2443,
+        "cpf": 6099,
+        "captcha": 23309,
+        "password": 6557,
+        "token": 8353,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        4.5,
+        8.8
+      ],
+      "captcha_click_s": [
+        2.9,
+        2.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          49088
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "opt",
+      "execucao": "opt-5",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 46072,
+      "fases_ms": {
+        "browser_start": 2056,
+        "gateway": 3236,
+        "cpf": 6265,
+        "captcha": 19161,
+        "password": 6829,
+        "token": 8520,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.8,
+        4.8
+      ],
+      "captcha_click_s": [
+        3.1,
+        3.0
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          46072
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "out",
+      "execucao": "out",
+      "sucesso": false,
+      "codigo": "ok",
+      "total_ms": 101000,
+      "fases_ms": {
+        "browser_start": 7359,
+        "gateway": 6156,
+        "cpf": 5828,
+        "captcha": 33688,
+        "password": 24266,
+        "token": 2359,
+        "identity": 8781
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "chrome_display",
+      "navegador_versao": "158.0.8127.37",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        3.9,
+        4.2,
+        3.5
+      ],
+      "captcha_click_s": [
+        null,
+        5.6,
+        5.7
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "connection_error",
+          101000
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "r1",
+      "execucao": "r1-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 91880,
+      "fases_ms": {
+        "browser_start": 1897,
+        "gateway": 1842,
+        "cpf": 6645,
+        "captcha": 21222,
+        "password": 6413,
+        "token": 396,
+        "identity": 564
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.1,
+        8.0
+      ],
+      "captcha_click_s": [
+        3.2,
+        2.6
+      ],
+      "tentativas": 2,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          45157
+        ],
+        [
+          null,
+          46723
+        ]
+      ],
+      "documento_ms": 3820,
+      "documento_bytes": 807842,
+      "token_apos_documento_ms": 695
+    },
+    {
+      "lote": "r1",
+      "execucao": "r1-10",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 85981,
+      "fases_ms": {
+        "browser_start": 1563,
+        "gateway": 2251,
+        "cpf": 6102,
+        "captcha": 15995,
+        "password": 6444,
+        "token": 326,
+        "identity": 578
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        4.1,
+        2.4
+      ],
+      "captcha_click_s": [
+        3.0,
+        2.3
+      ],
+      "tentativas": 2,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          44851
+        ],
+        [
+          null,
+          41130
+        ]
+      ],
+      "documento_ms": 4053,
+      "documento_bytes": 807836,
+      "token_apos_documento_ms": 638
+    },
+    {
+      "lote": "r1",
+      "execucao": "r1-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 59059,
+      "fases_ms": {
+        "browser_start": 2575,
+        "gateway": 2333,
+        "cpf": 6769,
+        "captcha": 19586,
+        "password": 6193,
+        "token": 379,
+        "identity": 512
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.0,
+        5.2
+      ],
+      "captcha_click_s": [
+        3.4,
+        2.2
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          59059
+        ]
+      ],
+      "documento_ms": 6655,
+      "documento_bytes": 807660,
+      "token_apos_documento_ms": 687
+    },
+    {
+      "lote": "r1",
+      "execucao": "r1-3",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 81400,
+      "fases_ms": {
+        "browser_start": 1586,
+        "gateway": 2669,
+        "cpf": 6982,
+        "captcha": 15149,
+        "password": 7005,
+        "token": 581,
+        "identity": 641
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.9,
+        1.7
+      ],
+      "captcha_click_s": [
+        3.0,
+        3.1
+      ],
+      "tentativas": 2,
+      "codigos_por_tentativa": [
+        [
+          "captcha_challenge_missing",
+          39164
+        ],
+        [
+          null,
+          42236
+        ]
+      ],
+      "documento_ms": 3799,
+      "documento_bytes": 808008,
+      "token_apos_documento_ms": 734
+    },
+    {
+      "lote": "r1",
+      "execucao": "r1-4",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 44062,
+      "fases_ms": {
+        "browser_start": 2526,
+        "gateway": 2187,
+        "cpf": 6517,
+        "captcha": 14907,
+        "password": 6618,
+        "token": 395,
+        "identity": 3110
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.1,
+        2.3
+      ],
+      "captcha_click_s": [
+        2.7,
+        2.7
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          44062
+        ]
+      ],
+      "documento_ms": 3967,
+      "documento_bytes": 807506,
+      "token_apos_documento_ms": 769
+    },
+    {
+      "lote": "r1",
+      "execucao": "r1-5",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 94592,
+      "fases_ms": {
+        "browser_start": 1792,
+        "gateway": 2256,
+        "cpf": 6649,
+        "captcha": 17878,
+        "password": 6841,
+        "token": 375,
+        "identity": 513
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        4.0,
+        4.4
+      ],
+      "captcha_click_s": [
+        3.2,
+        1.9
+      ],
+      "tentativas": 2,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          45688
+        ],
+        [
+          null,
+          48904
+        ]
+      ],
+      "documento_ms": 3748,
+      "documento_bytes": 807845,
+      "token_apos_documento_ms": 643
+    },
+    {
+      "lote": "r1",
+      "execucao": "r1-6",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 43194,
+      "fases_ms": {
+        "browser_start": 2373,
+        "gateway": 2120,
+        "cpf": 6618,
+        "captcha": 16773,
+        "password": 6441,
+        "token": 448,
+        "identity": 590
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.7,
+        3.1
+      ],
+      "captcha_click_s": [
+        3.3,
+        2.7
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          43194
+        ]
+      ],
+      "documento_ms": 4009,
+      "documento_bytes": 807972,
+      "token_apos_documento_ms": 702
+    },
+    {
+      "lote": "r1",
+      "execucao": "r1-7",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 42549,
+      "fases_ms": {
+        "browser_start": 2530,
+        "gateway": 2208,
+        "cpf": 6341,
+        "captcha": 16047,
+        "password": 6600,
+        "token": 441,
+        "identity": 500
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.5,
+        3.8
+      ],
+      "captcha_click_s": [
+        2.7,
+        2.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          42549
+        ]
+      ],
+      "documento_ms": 4049,
+      "documento_bytes": 807794,
+      "token_apos_documento_ms": 681
+    },
+    {
+      "lote": "r1",
+      "execucao": "r1-8",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 56986,
+      "fases_ms": {
+        "browser_start": 2410,
+        "gateway": 7228,
+        "cpf": 6852,
+        "captcha": 17436,
+        "password": 6792,
+        "token": 363,
+        "identity": 475
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        4.6,
+        3.7
+      ],
+      "captcha_click_s": [
+        2.6,
+        2.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          56986
+        ]
+      ],
+      "documento_ms": 4213,
+      "documento_bytes": 808149,
+      "token_apos_documento_ms": 676
+    },
+    {
+      "lote": "r1",
+      "execucao": "r1-9",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 84042,
+      "fases_ms": {
+        "browser_start": 1538,
+        "gateway": 2218,
+        "cpf": 6075,
+        "captcha": 17159,
+        "password": 6949,
+        "token": 314,
+        "identity": 574
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.6,
+        4.3
+      ],
+      "captcha_click_s": [
+        3.3,
+        2.6
+      ],
+      "tentativas": 2,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          41588
+        ],
+        [
+          null,
+          42454
+        ]
+      ],
+      "documento_ms": 3823,
+      "documento_bytes": 807913,
+      "token_apos_documento_ms": 665
+    },
+    {
+      "lote": "r2",
+      "execucao": "r2-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 114270,
+      "fases_ms": {
+        "browser_start": 9757,
+        "gateway": 14310,
+        "cpf": 8372,
+        "captcha": 54389,
+        "password": 10803,
+        "token": 1451,
+        "identity": 4867
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        8.2,
+        10.3
+      ],
+      "captcha_click_s": [
+        7.2,
+        6.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          114270
+        ]
+      ],
+      "documento_ms": 5933,
+      "documento_bytes": 807648,
+      "token_apos_documento_ms": 1249
+    },
+    {
+      "lote": "r2",
+      "execucao": "r2-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 115067,
+      "fases_ms": {
+        "browser_start": 7709,
+        "gateway": 11076,
+        "cpf": 9236,
+        "captcha": 38504,
+        "password": 9235,
+        "token": 1726,
+        "identity": 1725
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.4,
+        3.9
+      ],
+      "captcha_click_s": [
+        6.8,
+        5.9
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          115067
+        ]
+      ],
+      "documento_ms": 11196,
+      "documento_bytes": 807931,
+      "token_apos_documento_ms": 1036
+    },
+    {
+      "lote": "r2",
+      "execucao": "r2-3",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 96139,
+      "fases_ms": {
+        "browser_start": 6327,
+        "gateway": 4402,
+        "cpf": 9023,
+        "captcha": 49063,
+        "password": 9631,
+        "token": 1442,
+        "identity": 3307
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        3.7,
+        4.9,
+        8.4
+      ],
+      "captcha_click_s": [
+        null,
+        6.3,
+        6.5
+      ],
+      "tentativas": 2,
+      "codigos_por_tentativa": [
+        [
+          "captcha_not_accepted",
+          89384
+        ],
+        [
+          null,
+          96139
+        ]
+      ],
+      "documento_ms": 5683,
+      "documento_bytes": 807772,
+      "token_apos_documento_ms": 954
+    },
+    {
+      "lote": "r2",
+      "execucao": "r2-4",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 98203,
+      "fases_ms": {
+        "browser_start": 6587,
+        "gateway": 5199,
+        "cpf": 8871,
+        "captcha": 51056,
+        "password": 8999,
+        "token": 1053,
+        "identity": 5610
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        7.3,
+        5.4
+      ],
+      "captcha_click_s": [
+        7.3,
+        6.2
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          98203
+        ]
+      ],
+      "documento_ms": 6156,
+      "documento_bytes": 808087,
+      "token_apos_documento_ms": 1162
+    },
+    {
+      "lote": "r2",
+      "execucao": "r2-5",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 111656,
+      "fases_ms": {
+        "browser_start": 5406,
+        "gateway": 8739,
+        "cpf": 9415,
+        "captcha": 56116,
+        "password": 9499,
+        "token": 1122,
+        "identity": 3665
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        5.9,
+        4.7,
+        3.3
+      ],
+      "captcha_click_s": [
+        null,
+        6.9,
+        7.0
+      ],
+      "tentativas": 2,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          81255
+        ],
+        [
+          null,
+          111656
+        ]
+      ],
+      "documento_ms": 5470,
+      "documento_bytes": 808124,
+      "token_apos_documento_ms": 1061
+    },
+    {
+      "lote": "r2",
+      "execucao": "r2-6",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 106633,
+      "fases_ms": {
+        "browser_start": 6771,
+        "gateway": 4674,
+        "cpf": 7623,
+        "captcha": 42466,
+        "password": 7919,
+        "token": 829,
+        "identity": 19132
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        10.8,
+        3.5
+      ],
+      "captcha_click_s": [
+        6.5,
+        6.2
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          106633
+        ]
+      ],
+      "documento_ms": 12730,
+      "documento_bytes": 807687,
+      "token_apos_documento_ms": 883
+    },
+    {
+      "lote": "r2",
+      "execucao": "r2-7",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 78355,
+      "fases_ms": {
+        "browser_start": 5871,
+        "gateway": 3763,
+        "cpf": 9028,
+        "captcha": 20167,
+        "password": 9172,
+        "token": 906,
+        "identity": 18682
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 0,
+      "captcha_solve_s": [],
+      "captcha_click_s": [],
+      "tentativas": 3,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          76160
+        ],
+        [
+          "captcha_not_accepted",
+          79773
+        ],
+        [
+          null,
+          78355
+        ]
+      ],
+      "documento_ms": 6761,
+      "documento_bytes": 807803,
+      "token_apos_documento_ms": 1018
+    },
+    {
+      "lote": "r2",
+      "execucao": "r2-8",
+      "sucesso": false,
+      "codigo": "captcha_not_accepted",
+      "total_ms": 81670,
+      "fases_ms": {
+        "browser_start": 5686,
+        "gateway": 5265,
+        "cpf": 8219,
+        "captcha": 62468,
+        "password": null,
+        "token": null,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        5.4,
+        3.3,
+        4.0
+      ],
+      "captcha_click_s": [
+        12.0,
+        6.1,
+        6.1
+      ],
+      "tentativas": 3,
+      "codigos_por_tentativa": [
+        [
+          "captcha_not_accepted",
+          88776
+        ],
+        [
+          "browser_error",
+          27804
+        ],
+        [
+          "captcha_not_accepted",
+          81670
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "r2c",
+      "execucao": "r2c-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 40305,
+      "fases_ms": {
+        "browser_start": 2044,
+        "gateway": 2243,
+        "cpf": 6286,
+        "captcha": 15769,
+        "password": 6496,
+        "token": 442,
+        "identity": 515
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.2,
+        2.3
+      ],
+      "captcha_click_s": [
+        3.8,
+        2.4
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          40305
+        ]
+      ],
+      "documento_ms": 3926,
+      "documento_bytes": 807640,
+      "token_apos_documento_ms": 666
+    },
+    {
+      "lote": "r2c",
+      "execucao": "r2c-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 39767,
+      "fases_ms": {
+        "browser_start": 2252,
+        "gateway": 2860,
+        "cpf": 6281,
+        "captcha": 14355,
+        "password": 6833,
+        "token": 257,
+        "identity": 553
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.9,
+        1.7
+      ],
+      "captcha_click_s": [
+        3.1,
+        2.3
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          39767
+        ]
+      ],
+      "documento_ms": 3827,
+      "documento_bytes": 807943,
+      "token_apos_documento_ms": 630
+    },
+    {
+      "lote": "r2c",
+      "execucao": "r2c-3",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 41864,
+      "fases_ms": {
+        "browser_start": 1933,
+        "gateway": 3476,
+        "cpf": 6674,
+        "captcha": 15554,
+        "password": 6562,
+        "token": 419,
+        "identity": 466
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.3,
+        2.1
+      ],
+      "captcha_click_s": [
+        3.4,
+        2.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          41864
+        ]
+      ],
+      "documento_ms": 4220,
+      "documento_bytes": 808100,
+      "token_apos_documento_ms": 674
+    },
+    {
+      "lote": "r2c",
+      "execucao": "r2c-4",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 47302,
+      "fases_ms": {
+        "browser_start": 2730,
+        "gateway": 2243,
+        "cpf": 5782,
+        "captcha": 15207,
+        "password": 6188,
+        "token": 262,
+        "identity": 497
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.9,
+        2.3
+      ],
+      "captcha_click_s": [
+        3.0,
+        2.8
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          47302
+        ]
+      ],
+      "documento_ms": 4094,
+      "documento_bytes": 807897,
+      "token_apos_documento_ms": 640
+    },
+    {
+      "lote": "r2c",
+      "execucao": "r2c-5",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 53017,
+      "fases_ms": {
+        "browser_start": 2518,
+        "gateway": 2441,
+        "cpf": 6665,
+        "captcha": 16769,
+        "password": 6678,
+        "token": 435,
+        "identity": 539
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.2,
+        4.0
+      ],
+      "captcha_click_s": [
+        2.7,
+        2.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          53017
+        ]
+      ],
+      "documento_ms": 6556,
+      "documento_bytes": 807949,
+      "token_apos_documento_ms": 671
+    },
+    {
+      "lote": "rev",
+      "execucao": "rev-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 153931,
+      "fases_ms": {
+        "browser_start": 14802,
+        "gateway": 30524,
+        "cpf": 7225,
+        "captcha": 75113,
+        "password": 8018,
+        "token": 2045,
+        "identity": 3767
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        33.2,
+        9.2
+      ],
+      "captcha_click_s": [
+        6.2,
+        5.7
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          153931
+        ]
+      ],
+      "documento_ms": 7470,
+      "documento_bytes": 807885,
+      "token_apos_documento_ms": 1081
+    },
+    {
+      "lote": "rev",
+      "execucao": "rev-2",
+      "sucesso": false,
+      "codigo": "captcha_not_accepted",
+      "total_ms": 69757,
+      "fases_ms": {
+        "browser_start": 7778,
+        "gateway": 3859,
+        "cpf": 6880,
+        "captcha": 51175,
+        "password": null,
+        "token": null,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        6.0,
+        4.6,
+        4.4
+      ],
+      "captcha_click_s": [
+        10.3,
+        6.2,
+        5.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "captcha_not_accepted",
+          69757
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "rev",
+      "execucao": "rev-3",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 99526,
+      "fases_ms": {
+        "browser_start": 5837,
+        "gateway": 9372,
+        "cpf": 6960,
+        "captcha": 48358,
+        "password": 13201,
+        "token": 1273,
+        "identity": 1430
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.5,
+        3.6
+      ],
+      "captcha_click_s": [
+        6.6,
+        6.2
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          99526
+        ]
+      ],
+      "documento_ms": 8274,
+      "documento_bytes": 807692,
+      "token_apos_documento_ms": 864
+    },
+    {
+      "lote": "rev",
+      "execucao": "rev-4",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 66323,
+      "fases_ms": {
+        "browser_start": 5507,
+        "gateway": 5707,
+        "cpf": 7379,
+        "captcha": 31481,
+        "password": 6820,
+        "token": 9415,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        4.6,
+        3.6
+      ],
+      "captcha_click_s": [
+        6.5,
+        5.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          66323
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "route",
+      "execucao": "route-1",
+      "sucesso": false,
+      "codigo": "ok",
+      "total_ms": 67848,
+      "fases_ms": {
+        "browser_start": 4996,
+        "gateway": 3243,
+        "cpf": 6812,
+        "captcha": 34497,
+        "password": 6604,
+        "token": 594,
+        "identity": 712
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.1,
+        2.6
+      ],
+      "captcha_click_s": [
+        6.2,
+        5.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "upstream_empty_response",
+          67848
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "route",
+      "execucao": "route-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 65977,
+      "fases_ms": {
+        "browser_start": 5882,
+        "gateway": 3101,
+        "cpf": 6607,
+        "captcha": 34785,
+        "password": 6455,
+        "token": 489,
+        "identity": 586
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        8.2,
+        3.7
+      ],
+      "captcha_click_s": [
+        5.7,
+        5.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          65977
+        ]
+      ],
+      "documento_ms": 4183,
+      "documento_bytes": 807661,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "route",
+      "execucao": "route-3",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 81903,
+      "fases_ms": {
+        "browser_start": 4916,
+        "gateway": 3326,
+        "cpf": 7050,
+        "captcha": 43559,
+        "password": 7089,
+        "token": 15951,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        3.9,
+        3.0,
+        2.0
+      ],
+      "captcha_click_s": [
+        null,
+        6.1,
+        6.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          81903
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "route",
+      "execucao": "route-4",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 63223,
+      "fases_ms": {
+        "browser_start": 4100,
+        "gateway": 3899,
+        "cpf": 7443,
+        "captcha": 23831,
+        "password": 7868,
+        "token": 16055,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.1,
+        2.5
+      ],
+      "captcha_click_s": [
+        5.5,
+        5.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          63223
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "rt",
+      "execucao": "rt-1",
+      "sucesso": false,
+      "codigo": "browser_error",
+      "total_ms": 108248,
+      "fases_ms": {
+        "browser_start": 17632,
+        "gateway": 20840,
+        "cpf": 8798,
+        "captcha": 60950,
+        "password": null,
+        "token": null,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        4.1,
+        5.9,
+        6.8
+      ],
+      "captcha_click_s": [
+        null,
+        7.4,
+        6.5
+      ],
+      "tentativas": 3,
+      "codigos_por_tentativa": [
+        [
+          "dataprev_login_runtime_error",
+          48388
+        ],
+        [
+          "dataprev_login_runtime_error",
+          49346
+        ],
+        [
+          "browser_error",
+          108248
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "rt",
+      "execucao": "rt-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 189983,
+      "fases_ms": {
+        "browser_start": 20935,
+        "gateway": 32474,
+        "cpf": 11259,
+        "captcha": 79235,
+        "password": 11401,
+        "token": 1826,
+        "identity": 3690
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        13.4,
+        24.6
+      ],
+      "captcha_click_s": [
+        6.1,
+        6.7
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          189983
+        ]
+      ],
+      "documento_ms": 17617,
+      "documento_bytes": 807835,
+      "token_apos_documento_ms": 2169
+    },
+    {
+      "lote": "rt",
+      "execucao": "rt-3",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 136865,
+      "fases_ms": {
+        "browser_start": 11467,
+        "gateway": 13860,
+        "cpf": 11211,
+        "captcha": 50515,
+        "password": 11054,
+        "token": 12509,
+        "identity": 2923
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        9.4,
+        3.6
+      ],
+      "captcha_click_s": [
+        6.1,
+        5.7
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          136865
+        ]
+      ],
+      "documento_ms": 10207,
+      "documento_bytes": 807583,
+      "token_apos_documento_ms": 4817
+    },
+    {
+      "lote": "rt",
+      "execucao": "rt-4",
+      "sucesso": false,
+      "codigo": "ok",
+      "total_ms": 92881,
+      "fases_ms": {
+        "browser_start": 4474,
+        "gateway": 10750,
+        "cpf": 9961,
+        "captcha": 38402,
+        "password": 8255,
+        "token": 1624,
+        "identity": 5030
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        8.0,
+        4.8
+      ],
+      "captcha_click_s": [
+        6.8,
+        6.0
+      ],
+      "tentativas": 2,
+      "codigos_por_tentativa": [
+        [
+          "captcha_challenge_missing",
+          54506
+        ],
+        [
+          "connection_error",
+          92881
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": 1467
+    },
+    {
+      "lote": "rt",
+      "execucao": "rt-5",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 125059,
+      "fases_ms": {
+        "browser_start": 5532,
+        "gateway": 6786,
+        "cpf": 7881,
+        "captcha": 86047,
+        "password": 9116,
+        "token": 9665,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        4.3,
+        13.7,
+        5.9
+      ],
+      "captcha_click_s": [
+        6.6,
+        7.9,
+        null
+      ],
+      "tentativas": 3,
+      "codigos_por_tentativa": [
+        [
+          "identity_failed",
+          95627
+        ],
+        [
+          "token_not_captured",
+          77515
+        ],
+        [
+          "token_not_captured",
+          125059
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "rt",
+      "execucao": "rt-6",
+      "sucesso": false,
+      "codigo": "ok",
+      "total_ms": 88440,
+      "fases_ms": {
+        "browser_start": 8741,
+        "gateway": 11987,
+        "cpf": 9594,
+        "captcha": 46250,
+        "password": 7547,
+        "token": 1090,
+        "identity": 711
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        4.3,
+        9.7,
+        7.2
+      ],
+      "captcha_click_s": [
+        null,
+        4.9,
+        6.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "connection_error",
+          88440
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": 968
+    },
+    {
+      "lote": "rt",
+      "execucao": "rt-7",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 67194,
+      "fases_ms": {
+        "browser_start": 4083,
+        "gateway": 5550,
+        "cpf": 6919,
+        "captcha": 32202,
+        "password": 7936,
+        "token": 1392,
+        "identity": 805
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.5,
+        5.6
+      ],
+      "captcha_click_s": [
+        5.9,
+        6.0
+      ],
+      "tentativas": 2,
+      "codigos_por_tentativa": [
+        [
+          "captcha_not_accepted",
+          85960
+        ],
+        [
+          null,
+          67194
+        ]
+      ],
+      "documento_ms": 4357,
+      "documento_bytes": 807823,
+      "token_apos_documento_ms": 1166
+    },
+    {
+      "lote": "rt",
+      "execucao": "rt-8",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 110819,
+      "fases_ms": {
+        "browser_start": 6511,
+        "gateway": 6215,
+        "cpf": 9093,
+        "captcha": 66395,
+        "password": 9666,
+        "token": 1330,
+        "identity": 3365
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        4.2,
+        3.2,
+        5.2
+      ],
+      "captcha_click_s": [
+        7.8,
+        6.6,
+        null
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          110819
+        ]
+      ],
+      "documento_ms": 4230,
+      "documento_bytes": 807770,
+      "token_apos_documento_ms": 1838
+    },
+    {
+      "lote": "run2",
+      "execucao": "run2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 75718,
+      "fases_ms": {
+        "browser_start": 3062,
+        "gateway": 6125,
+        "cpf": 6360,
+        "captcha": 35140,
+        "password": 6063,
+        "token": 1765,
+        "identity": 1110
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "chrome_display",
+      "navegador_versao": "158.0.8127.37",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        5.5,
+        3.9
+      ],
+      "captcha_click_s": [
+        6.0,
+        5.1
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          75718
+        ]
+      ],
+      "documento_ms": 3812,
+      "documento_bytes": 807317,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "run3",
+      "execucao": "run3",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 61984,
+      "fases_ms": {
+        "browser_start": 2765,
+        "gateway": 1953,
+        "cpf": 6922,
+        "captcha": 34985,
+        "password": 6625,
+        "token": 1828,
+        "identity": 1218
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "chrome_display",
+      "navegador_versao": "158.0.8127.37",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        4.2,
+        3.8,
+        3.9
+      ],
+      "captcha_click_s": [
+        null,
+        6.5,
+        6.2
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          61984
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "sil",
+      "execucao": "sil-1",
+      "sucesso": false,
+      "codigo": "ok",
+      "total_ms": 65791,
+      "fases_ms": {
+        "browser_start": 5505,
+        "gateway": 3337,
+        "cpf": 7020,
+        "captcha": 30872,
+        "password": 7505,
+        "token": 403,
+        "identity": 555
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.3,
+        3.3
+      ],
+      "captcha_click_s": [
+        6.4,
+        5.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "upstream_empty_response",
+          65791
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "sil",
+      "execucao": "sil-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 51998,
+      "fases_ms": {
+        "browser_start": 3998,
+        "gateway": 2184,
+        "cpf": 6835,
+        "captcha": 23042,
+        "password": 6764,
+        "token": 774,
+        "identity": 569
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.4,
+        3.4
+      ],
+      "captcha_click_s": [
+        5.6,
+        5.7
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          51998
+        ]
+      ],
+      "documento_ms": 3975,
+      "documento_bytes": 807938,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "sil",
+      "execucao": "sil-3",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 120560,
+      "fases_ms": {
+        "browser_start": 3464,
+        "gateway": 1995,
+        "cpf": 6387,
+        "captcha": 91500,
+        "password": 7117,
+        "token": 1238,
+        "identity": 809
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        3.1,
+        4.0,
+        62.0
+      ],
+      "captcha_click_s": [
+        null,
+        6.4,
+        6.2
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          120560
+        ]
+      ],
+      "documento_ms": 3982,
+      "documento_bytes": 807855,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "sil",
+      "execucao": "sil-4",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 83372,
+      "fases_ms": {
+        "browser_start": 5846,
+        "gateway": 3798,
+        "cpf": 7873,
+        "captcha": 42266,
+        "password": 6985,
+        "token": 16458,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.1,
+        2.7
+      ],
+      "captcha_click_s": [
+        6.7,
+        6.3
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          83372
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "tok",
+      "execucao": "tok-1",
+      "sucesso": false,
+      "codigo": "dataprev_login_runtime_error",
+      "total_ms": 92742,
+      "fases_ms": {
+        "browser_start": 14934,
+        "gateway": 4590,
+        "cpf": 8365,
+        "captcha": 52436,
+        "password": 11096,
+        "token": 1271,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        6.0,
+        18.3,
+        6.0
+      ],
+      "captcha_click_s": [
+        null,
+        6.4,
+        6.0
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "dataprev_login_runtime_error",
+          92742
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": 2459
+    },
+    {
+      "lote": "tok",
+      "execucao": "tok-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 66494,
+      "fases_ms": {
+        "browser_start": 6279,
+        "gateway": 4583,
+        "cpf": 7290,
+        "captcha": 30581,
+        "password": 7092,
+        "token": 1063,
+        "identity": 860
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        5.3,
+        2.9,
+        2.9
+      ],
+      "captcha_click_s": [
+        null,
+        5.7,
+        5.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          66494
+        ]
+      ],
+      "documento_ms": 4625,
+      "documento_bytes": 808094,
+      "token_apos_documento_ms": 1010
+    },
+    {
+      "lote": "tok",
+      "execucao": "tok-3",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 61635,
+      "fases_ms": {
+        "browser_start": 7370,
+        "gateway": 3617,
+        "cpf": 7243,
+        "captcha": 26477,
+        "password": 7361,
+        "token": 9554,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.5,
+        3.4
+      ],
+      "captcha_click_s": [
+        5.7,
+        5.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          61635
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "tok",
+      "execucao": "tok-4",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 75117,
+      "fases_ms": {
+        "browser_start": 6556,
+        "gateway": 15468,
+        "cpf": 6690,
+        "captcha": 29408,
+        "password": 7155,
+        "token": 9812,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        4.8,
+        5.4
+      ],
+      "captcha_click_s": [
+        6.5,
+        5.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          75117
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "tok",
+      "execucao": "tok-5",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 68176,
+      "fases_ms": {
+        "browser_start": 5922,
+        "gateway": 5926,
+        "cpf": 6785,
+        "captcha": 31624,
+        "password": 7438,
+        "token": 995,
+        "identity": 744
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        3.3,
+        3.3,
+        5.4
+      ],
+      "captcha_click_s": [
+        null,
+        5.7,
+        5.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          68176
+        ]
+      ],
+      "documento_ms": 4790,
+      "documento_bytes": 807992,
+      "token_apos_documento_ms": 816
+    },
+    {
+      "lote": "tok",
+      "execucao": "tok-6",
+      "sucesso": false,
+      "codigo": "ok",
+      "total_ms": 94634,
+      "fases_ms": {
+        "browser_start": 9325,
+        "gateway": 11846,
+        "cpf": 7909,
+        "captcha": 45405,
+        "password": 11004,
+        "token": 1953,
+        "identity": 1524
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        6.2,
+        4.5
+      ],
+      "captcha_click_s": [
+        6.3,
+        6.2
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "read_timeout",
+          94634
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": 993
+    },
+    {
+      "lote": "tok",
+      "execucao": "tok-7",
+      "sucesso": false,
+      "codigo": "captcha_not_accepted",
+      "total_ms": 74081,
+      "fases_ms": {
+        "browser_start": 5854,
+        "gateway": 4952,
+        "cpf": 7354,
+        "captcha": 55909,
+        "password": null,
+        "token": null,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        4.9,
+        14.8,
+        9.4
+      ],
+      "captcha_click_s": [
+        10.5,
+        5.4,
+        null
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "captcha_not_accepted",
+          74081
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "tok",
+      "execucao": "tok-8",
+      "sucesso": false,
+      "codigo": "captcha_not_accepted",
+      "total_ms": 117222,
+      "fases_ms": {
+        "browser_start": 9938,
+        "gateway": 15928,
+        "cpf": 18001,
+        "captcha": 73331,
+        "password": null,
+        "token": null,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        4.1,
+        4.8,
+        7.1
+      ],
+      "captcha_click_s": [
+        null,
+        5.6,
+        5.7
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "captcha_not_accepted",
+          117222
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "tw",
+      "execucao": "tw-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 60723,
+      "fases_ms": {
+        "browser_start": 5400,
+        "gateway": 3914,
+        "cpf": 7012,
+        "captcha": 27187,
+        "password": 8040,
+        "token": 750,
+        "identity": 732
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        4.9,
+        1.9
+      ],
+      "captcha_click_s": [
+        6.2,
+        6.3
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          60723
+        ]
+      ],
+      "documento_ms": 3831,
+      "documento_bytes": 807676,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "tw",
+      "execucao": "tw-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 78865,
+      "fases_ms": {
+        "browser_start": 5579,
+        "gateway": 5837,
+        "cpf": 6886,
+        "captcha": 38407,
+        "password": 7438,
+        "token": 606,
+        "identity": 600
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.8,
+        2.4
+      ],
+      "captcha_click_s": [
+        5.6,
+        5.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          78865
+        ]
+      ],
+      "documento_ms": 9608,
+      "documento_bytes": 807582,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "tw",
+      "execucao": "tw-3",
+      "sucesso": false,
+      "codigo": "ok",
+      "total_ms": 55073,
+      "fases_ms": {
+        "browser_start": 4110,
+        "gateway": 2400,
+        "cpf": 6100,
+        "captcha": 30927,
+        "password": 6972,
+        "token": 709,
+        "identity": 672
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.9,
+        3.0
+      ],
+      "captcha_click_s": [
+        5.6,
+        5.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "upstream_empty_response",
+          55073
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "tw",
+      "execucao": "tw-4",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 62677,
+      "fases_ms": {
+        "browser_start": 4890,
+        "gateway": 2570,
+        "cpf": 6762,
+        "captcha": 25995,
+        "password": 6489,
+        "token": 15960,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        4.3,
+        2.4
+      ],
+      "captcha_click_s": [
+        5.4,
+        5.4
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          62677
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "v5",
+      "execucao": "v5-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 82736,
+      "fases_ms": {
+        "browser_start": 5850,
+        "gateway": 4332,
+        "cpf": 6616,
+        "captcha": 31826,
+        "password": 7144,
+        "token": 323,
+        "identity": 18751
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        3.2,
+        2.6,
+        7.1
+      ],
+      "captcha_click_s": [
+        null,
+        6.3,
+        5.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          82736
+        ]
+      ],
+      "documento_ms": 3909,
+      "documento_bytes": 807664,
+      "token_apos_documento_ms": 642
+    },
+    {
+      "lote": "v5",
+      "execucao": "v5-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 69500,
+      "fases_ms": {
+        "browser_start": 3720,
+        "gateway": 4394,
+        "cpf": 6818,
+        "captcha": 30928,
+        "password": 8073,
+        "token": 1032,
+        "identity": 561
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        4.6,
+        5.6,
+        3.1
+      ],
+      "captcha_click_s": [
+        null,
+        5.7,
+        5.9
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          69500
+        ]
+      ],
+      "documento_ms": 10134,
+      "documento_bytes": 807881,
+      "token_apos_documento_ms": 1069
+    },
+    {
+      "lote": "v5",
+      "execucao": "v5-3",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 72092,
+      "fases_ms": {
+        "browser_start": 3229,
+        "gateway": 4096,
+        "cpf": 6460,
+        "captcha": 33958,
+        "password": 7017,
+        "token": 393,
+        "identity": 1052
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        5.4,
+        4.5,
+        5.4
+      ],
+      "captcha_click_s": [
+        null,
+        6.2,
+        6.2
+      ],
+      "tentativas": 3,
+      "codigos_por_tentativa": [
+        [
+          "captcha_not_accepted",
+          75036
+        ],
+        [
+          "token_not_captured",
+          69576
+        ],
+        [
+          null,
+          72092
+        ]
+      ],
+      "documento_ms": 6948,
+      "documento_bytes": 807733,
+      "token_apos_documento_ms": 671
+    },
+    {
+      "lote": "v5",
+      "execucao": "v5-4",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 75465,
+      "fases_ms": {
+        "browser_start": 2855,
+        "gateway": 5133,
+        "cpf": 6745,
+        "captcha": 37960,
+        "password": 9385,
+        "token": 326,
+        "identity": 444
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.6,
+        17.1
+      ],
+      "captcha_click_s": [
+        5.6,
+        5.5
+      ],
+      "tentativas": 2,
+      "codigos_por_tentativa": [
+        [
+          "upstream_empty_response",
+          87354
+        ],
+        [
+          null,
+          75465
+        ]
+      ],
+      "documento_ms": 8431,
+      "documento_bytes": 808274,
+      "token_apos_documento_ms": 692
+    },
+    {
+      "lote": "v5",
+      "execucao": "v5-5",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 74537,
+      "fases_ms": {
+        "browser_start": 2096,
+        "gateway": 3181,
+        "cpf": 6902,
+        "captcha": 43614,
+        "password": 7033,
+        "token": 365,
+        "identity": 804
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 3,
+      "captcha_solve_s": [
+        6.1,
+        10.8,
+        6.5
+      ],
+      "captcha_click_s": [
+        null,
+        6.3,
+        6.1
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          74537
+        ]
+      ],
+      "documento_ms": 4226,
+      "documento_bytes": 807677,
+      "token_apos_documento_ms": 643
+    },
+    {
+      "lote": "win",
+      "execucao": "win-1",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 62106,
+      "fases_ms": {
+        "browser_start": 5211,
+        "gateway": 4431,
+        "cpf": 7693,
+        "captcha": 28163,
+        "password": 7365,
+        "token": 9211,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.3,
+        2.4
+      ],
+      "captcha_click_s": [
+        6.6,
+        5.4
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          62106
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "win",
+      "execucao": "win-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 75058,
+      "fases_ms": {
+        "browser_start": 6101,
+        "gateway": 3582,
+        "cpf": 6636,
+        "captcha": 40653,
+        "password": 7088,
+        "token": 1165,
+        "identity": 696
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        5.2,
+        5.1
+      ],
+      "captcha_click_s": [
+        5.8,
+        5.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          75058
+        ]
+      ],
+      "documento_ms": 5177,
+      "documento_bytes": 807396,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "win",
+      "execucao": "win-3",
+      "sucesso": false,
+      "codigo": "identity_failed",
+      "total_ms": 64421,
+      "fases_ms": {
+        "browser_start": 5405,
+        "gateway": 10103,
+        "cpf": 7510,
+        "captcha": 29472,
+        "password": 7444,
+        "token": 991,
+        "identity": 3483
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.8,
+        2.9
+      ],
+      "captcha_click_s": [
+        6.4,
+        6.3
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "identity_failed",
+          64421
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "win",
+      "execucao": "win-4",
+      "sucesso": false,
+      "codigo": "token_not_captured",
+      "total_ms": 70249,
+      "fases_ms": {
+        "browser_start": 6169,
+        "gateway": 3113,
+        "cpf": 7822,
+        "captcha": 36161,
+        "password": 7835,
+        "token": 9124,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.9,
+        4.7
+      ],
+      "captcha_click_s": [
+        6.6,
+        5.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          70249
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "x10",
+      "execucao": "x10-1",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 45237,
+      "fases_ms": {
+        "browser_start": 4604,
+        "gateway": 2416,
+        "cpf": 6989,
+        "captcha": 15422,
+        "password": 6995,
+        "token": 483,
+        "identity": 552
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.6,
+        3.0
+      ],
+      "captcha_click_s": [
+        2.8,
+        2.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          45237
+        ]
+      ],
+      "documento_ms": 3949,
+      "documento_bytes": 807555,
+      "token_apos_documento_ms": 686
+    },
+    {
+      "lote": "x10",
+      "execucao": "x10-10",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 112203,
+      "fases_ms": {
+        "browser_start": 1639,
+        "gateway": 2239,
+        "cpf": 6945,
+        "captcha": 17673,
+        "password": 7425,
+        "token": 300,
+        "identity": 514
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.2,
+        5.0
+      ],
+      "captcha_click_s": [
+        3.0,
+        2.4
+      ],
+      "tentativas": 3,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          41398
+        ],
+        [
+          "browser_error",
+          25925
+        ],
+        [
+          null,
+          44880
+        ]
+      ],
+      "documento_ms": 4303,
+      "documento_bytes": 807788,
+      "token_apos_documento_ms": 637
+    },
+    {
+      "lote": "x10",
+      "execucao": "x10-2",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 50381,
+      "fases_ms": {
+        "browser_start": 2420,
+        "gateway": 2448,
+        "cpf": 6322,
+        "captcha": 17218,
+        "password": 7541,
+        "token": 382,
+        "identity": 508
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.6,
+        2.5
+      ],
+      "captcha_click_s": [
+        3.2,
+        3.0
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          50381
+        ]
+      ],
+      "documento_ms": 4283,
+      "documento_bytes": 807463,
+      "token_apos_documento_ms": 728
+    },
+    {
+      "lote": "x10",
+      "execucao": "x10-3",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 44269,
+      "fases_ms": {
+        "browser_start": 2240,
+        "gateway": 2373,
+        "cpf": 6464,
+        "captcha": 16307,
+        "password": 7398,
+        "token": 625,
+        "identity": 507
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.1,
+        4.6
+      ],
+      "captcha_click_s": [
+        2.6,
+        2.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          44269
+        ]
+      ],
+      "documento_ms": 4504,
+      "documento_bytes": 807809,
+      "token_apos_documento_ms": 773
+    },
+    {
+      "lote": "x10",
+      "execucao": "x10-4",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 44735,
+      "fases_ms": {
+        "browser_start": 2808,
+        "gateway": 2935,
+        "cpf": 6340,
+        "captcha": 16464,
+        "password": 7095,
+        "token": 280,
+        "identity": 453
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.9,
+        3.8
+      ],
+      "captcha_click_s": [
+        2.8,
+        2.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          44735
+        ]
+      ],
+      "documento_ms": 4525,
+      "documento_bytes": 808079,
+      "token_apos_documento_ms": 641
+    },
+    {
+      "lote": "x10",
+      "execucao": "x10-5",
+      "sucesso": false,
+      "codigo": "captcha_selection_not_confirmed",
+      "total_ms": 107887,
+      "fases_ms": {
+        "browser_start": 2182,
+        "gateway": 2588,
+        "cpf": 7126,
+        "captcha": 9855,
+        "password": null,
+        "token": null,
+        "identity": null
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 1,
+      "captcha_solve_s": [
+        2.6
+      ],
+      "captcha_click_s": [
+        null
+      ],
+      "tentativas": 3,
+      "codigos_por_tentativa": [
+        [
+          "token_not_captured",
+          43259
+        ],
+        [
+          "captcha_challenge_missing",
+          42867
+        ],
+        [
+          "captcha_selection_not_confirmed",
+          21761
+        ]
+      ],
+      "documento_ms": null,
+      "documento_bytes": null,
+      "token_apos_documento_ms": null
+    },
+    {
+      "lote": "x10",
+      "execucao": "x10-6",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 64285,
+      "fases_ms": {
+        "browser_start": 2445,
+        "gateway": 3882,
+        "cpf": 6423,
+        "captcha": 15649,
+        "password": 6731,
+        "token": 342,
+        "identity": 521
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.6,
+        3.4
+      ],
+      "captcha_click_s": [
+        2.9,
+        2.5
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          64285
+        ]
+      ],
+      "documento_ms": 6753,
+      "documento_bytes": 807446,
+      "token_apos_documento_ms": 674
+    },
+    {
+      "lote": "x10",
+      "execucao": "x10-7",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 52952,
+      "fases_ms": {
+        "browser_start": 3074,
+        "gateway": 2433,
+        "cpf": 6561,
+        "captcha": 23329,
+        "password": 6327,
+        "token": 304,
+        "identity": 2986
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        8.0,
+        5.5
+      ],
+      "captcha_click_s": [
+        3.1,
+        2.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          52952
+        ]
+      ],
+      "documento_ms": 4087,
+      "documento_bytes": 807694,
+      "token_apos_documento_ms": 621
+    },
+    {
+      "lote": "x10",
+      "execucao": "x10-8",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 41329,
+      "fases_ms": {
+        "browser_start": 2407,
+        "gateway": 3686,
+        "cpf": 6409,
+        "captcha": 13416,
+        "password": 6423,
+        "token": 317,
+        "identity": 488
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        2.5,
+        1.7
+      ],
+      "captcha_click_s": [
+        2.6,
+        2.6
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          41329
+        ]
+      ],
+      "documento_ms": 4381,
+      "documento_bytes": 807688,
+      "token_apos_documento_ms": 662
+    },
+    {
+      "lote": "x10",
+      "execucao": "x10-9",
+      "sucesso": true,
+      "codigo": "ok",
+      "total_ms": 47078,
+      "fases_ms": {
+        "browser_start": 2717,
+        "gateway": 3001,
+        "cpf": 7274,
+        "captcha": 16302,
+        "password": 6406,
+        "token": 286,
+        "identity": 2981
+      },
+      "modelo": "meta/muse-spark-1.3-contributor",
+      "navegador": "xvfb_chrome",
+      "navegador_versao": "158.0.8127.88",
+      "captcha_rodadas": 2,
+      "captcha_solve_s": [
+        3.7,
+        2.0
+      ],
+      "captcha_click_s": [
+        3.3,
+        3.1
+      ],
+      "tentativas": 1,
+      "codigos_por_tentativa": [
+        [
+          null,
+          47078
+        ]
+      ],
+      "documento_ms": 4294,
+      "documento_bytes": 808108,
+      "token_apos_documento_ms": 624
+    }
+  ]
+}
