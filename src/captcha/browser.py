@@ -158,7 +158,11 @@ class ManagedBrowser:
                     # variations seed and component updates. None of it touches the
                     # login, and keeping it out of the browser also keeps it out of
                     # memory: 669 MB peak before, 565 MB after, with the same logins.
-                    "--disable-features=OptimizationHints,OptimizationGuideModelDownloading,MediaRouter",
+                    "--disable-features=OptimizationHints,OptimizationGuideModelDownloading,MediaRouter,CalculateNativeWinOcclusion",
+                    # An occluded Chrome window on Windows throttles rendering and
+                    # CDP Input.dispatchMouseEvent stalls for seconds per event.
+                    "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding",
+                    "--disable-background-timer-throttling",
                     "--disable-component-update", "--disable-spell-checking",
                     "--disable-background-networking", "--disable-default-apps",
                     "--disable-domain-reliability", "--disable-sync",

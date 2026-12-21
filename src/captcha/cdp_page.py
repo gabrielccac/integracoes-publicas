@@ -499,6 +499,7 @@ class Mouse:
         self._y = 0.0
 
     def move(self, x, y, *, steps=1, timeout=DEFAULT_TIMEOUT):
+        self._page._ensure_foreground()
         steps = max(1, int(steps))
         start = (self._x, self._y)
         for step in range(1, steps + 1):
@@ -554,6 +555,7 @@ class Keyboard:
         self._page = page
 
     def type(self, text, *, delay=0, timeout=DEFAULT_TIMEOUT):
+        self._page._ensure_foreground()
         for char in text:
             self._page._send(
                 "Input.dispatchKeyEvent",
@@ -564,6 +566,7 @@ class Keyboard:
                 time.sleep(delay / 1000)
 
     def press(self, key, *, delay=0, timeout=DEFAULT_TIMEOUT):
+        self._page._ensure_foreground()
         mapping = {"Enter": ("\r", 13), "Tab": ("\t", 9), "Escape": ("", 27)}
         text, code = mapping.get(key, (key if len(key) == 1 else "", 0))
         params = {"key": key}
@@ -1343,6 +1346,16 @@ class Page:
 
     def _enable(self):
         self._send("Page.enable")
+        # A headed window that is occluded or minimized reports visibilityState
+        # "hidden" and Chrome throttles its frames: every Input.dispatchMouseEvent
+        # then stalls for seconds (measured ~2 s/event on Windows). Bring the page
+        # to the front and emulate focus so the login input stays responsive.
+        for method, params in (("Page.bringToFront", None),
+                               ("Emulation.setFocusEmulationEnabled", {"enabled": True})):
+            try:
+                self._send(method, params)
+            except Error:
+                pass
         self._send("Page.setLifecycleEventsEnabled", {"enabled": True})
         self._send("Runtime.enable")
         self._send(
@@ -1360,6 +1373,18 @@ class Page:
             {"autoAttach": True, "waitForDebuggerOnStart": False, "flatten": True},
             timeout=DEFAULT_TIMEOUT,
         )
+
+    def _ensure_foreground(self):
+        """Bring an occluded or minimized window to the front before input/screenshot.
+
+        A hidden headed window throttles its frames: Input.dispatchMouseEvent and
+        Page.captureScreenshot then stall for seconds (measured ~2 s per event on
+        Windows). Page.bringToFront costs ~3 ms when already frontmost.
+        """
+        try:
+            self._send("Page.bringToFront")
+        except Error:
+            pass
 
     def _load_frame_tree(self):
         tree = self._send("Page.getFrameTree")["frameTree"]
@@ -1933,6 +1958,7 @@ class Page:
         viewport raises ``Error``, as Playwright does.
         """
         timeout = self.default_timeout if timeout is None else timeout
+        self._ensure_foreground()
         params = {"format": type}
         if clip is not None:
             viewport = self._evaluate_raw(

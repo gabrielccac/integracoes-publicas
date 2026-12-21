@@ -33,7 +33,7 @@ from .http_errors import observe, request_failure
 PORTAL = "https://meu.inss.gov.br/"
 API = "https://vip-pmeuinss-api.inss.gov.br/apis/"
 CLIENT = "autorizar.meu.inss.gov.br"
-MODEL = "meta/muse-spark-1.3-contributor"
+MODEL = "meta/muse-ember-1.1"
 
 
 def response_json(response, receipt):
@@ -167,7 +167,7 @@ def finish_oauth(auth, receipt):
 
 
 def login(session, cpf, password, api_key, *, receipt=None, optimize_interactions=False,
-          batch_captcha=False, aria_selection=False):
+          batch_captcha=False, aria_selection=False, dom_captcha=False):
     """Populate a caller-owned fresh requests.Session, or raise a sanitized error.
 
     One login per call, without password/token retries. Chrome and Xvfb close
@@ -190,6 +190,8 @@ def login(session, cpf, password, api_key, *, receipt=None, optimize_interaction
             interactions = DynamicInteractions(short_clicks=True)
             receipt['selection_backend'] = 'visual'
     receipt['interaction_profile']='optimized' if optimize_interactions else 'reference'
+    dom_captcha = bool(dom_captcha) or os.environ.get("INSS_HCAPTCHA_DOM") == "1"
+    receipt['captcha_extraction'] = 'dom' if dom_captcha else 'screenshot'
     prefetched=None
     started = time.monotonic()
 
@@ -234,6 +236,11 @@ def login(session, cpf, password, api_key, *, receipt=None, optimize_interaction
                     time.sleep(0.2)
                     pages = browser.contexts[0].pages
             page = pages[0]
+            if not raw_cdp:
+                try:
+                    page.bring_to_front()
+                except Exception:
+                    pass
             receipt["browser_version"] = browser.version
             vision_session=resources.enter_context(requests.Session())
             if batch_captcha:
@@ -287,13 +294,12 @@ def login(session, cpf, password, api_key, *, receipt=None, optimize_interaction
                     attempt += 1
                     try:
                         with redirect_stderr(io.StringIO()):
-                            timing={'interactions':interactions} if interactions is not None else {}
-                            if prefetched is not None:
-                                timing['vision_solver']=prefetched
-                            else:
-                                timing['vision_session']=vision_session
-                            done, info = hcaptcha.solve_round(page, images, attempt - 1, MODEL,
-                                "minimal", HANDOFF_SELECTOR, api_key=api_key, **timing)
+                            done, info = hcaptcha.solve_round(
+                                page, images, attempt - 1, MODEL, "minimal", HANDOFF_SELECTOR,
+                                api_key=api_key, interactions=interactions,
+                                vision_solver=prefetched,
+                                vision_session=None if prefetched is not None else vision_session,
+                                dom_captcha=dom_captcha)
                     except PageError:
                         if captured.captured_at is not None:
                             break
@@ -389,6 +395,8 @@ def main():
                         help='Confirm captcha selections visually and shorten interaction pauses')
     parser.add_argument('--batch-captcha',action='store_true',
                         help='Analyze preloaded challenge images together, with per-round fallback')
+    parser.add_argument('--dom-captcha',action='store_true',
+                        help='Read the hCaptcha grid from the iframe DOM instead of screenshots')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     receipt = {"success": False, "api_session_verified": False}
@@ -405,7 +413,8 @@ def main():
             with requests.Session() as session:
                 login(session, cpf, values.get("GOVBR_PASSWORD", ""),
                       values.get("OPENROUTER_API_KEY", "").strip(), receipt=receipt,
-                      optimize_interactions=args.fast_interactions,batch_captcha=args.batch_captcha)
+                      optimize_interactions=args.fast_interactions,batch_captcha=args.batch_captcha,
+                      dom_captcha=args.dom_captcha)
             outcome.update(success=True, code="ok")
         except (AuthError, browser_login.LoginError) as error:
             outcome["code"] = error.code
