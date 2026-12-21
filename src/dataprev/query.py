@@ -20,13 +20,13 @@ def collect(client, out, document, progress=None):
     """Baixa os documentos pedidos. Falha em um documento não derruba o outro."""
     receipt = {"document": document, "documents": {}, "errors": []}
     receipt["credential"] = export(client)["token_validity"]
-    receipt["session"] = client.check()
+    cpf, receipt["session"] = client.checked_session()
     wanted = [DOCUMENTS[document]] if DOCUMENTS[document] else ["comprovante", "consulta_completa"]
     for name in wanted:
         if progress:
             progress("documento_inicio", documento=name)
         try:
-            result = client.consulta_completa() if name == "consulta_completa" else client.comprovante()
+            result = client.consulta_completa(cpf) if name == "consulta_completa" else client.comprovante(cpf)
         except ServiceError as error:
             if progress:
                 progress("documento_falhou", documento=name, code=error.code,

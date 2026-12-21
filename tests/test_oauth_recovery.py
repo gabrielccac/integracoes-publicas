@@ -14,6 +14,9 @@ from inss.login_outcome import login_outcome
 
 @pytest.mark.parametrize('html,expected', [
     ('<input autocomplete="one-time-code">', 'two_factor'),
+    ('<form id="email-code-form"><input type="tel" name="email-code"></form>', 'two_factor'),
+    ('<form id="sms-code-form"><input type="tel" name="sms-code"></form>', 'two_factor'),
+    ('<input type="text" name="email">', 'unknown'),
     ('<input type="hidden" name="otp" value="private">', 'unknown'),
     ('<form>Autorizar acesso e compartilhamento de dados<button>Autorizar</button></form>', 'consent'),
     ('<form>Atualize seus dados</form>', 'account_update'),
