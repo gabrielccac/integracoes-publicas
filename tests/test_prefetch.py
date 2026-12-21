@@ -221,3 +221,19 @@ def test_batch_prompt_numbers_all_images_and_parses_high_indices():
     response.json.return_value = {"choices": [{"message": {"content": "[19]"}}]}
     with pytest.raises(ValueError, match="invalid_batch_indices"):
         solver.solve(image, [image] * 18, "test", api_key="fixture-key", session=transport, batch=True)
+
+def test_prompt_text_batch_reuses_predictions_and_falls_back_on_change(images):
+    wanted = {fingerprint(images[0]), fingerprint(images[10])}
+    model = classify(wanted)
+    cache = PrefetchedSolver(Mock(), model)
+    for i, image in enumerate(images):
+        add_image(cache, image, i)
+    assert cache(None, images[:9], "test", prompt_text="Clique no gato") == [1]
+    assert cache(None, images[9:], "test", prompt_text="Clique no gato") == [2]
+    model.assert_called_once()
+    assert model.call_args.args[0] is None
+    assert model.call_args.kwargs["prompt_text"] == "Clique no gato"
+    assert cache.statistics()["cache_hits"] == 1
+    assert cache(None, images[:9], "test", prompt_text="Outra instrucao") == [1]
+    assert model.call_count == 2
+    assert cache.statistics()["fallback_reasons"] == {"instruction_changed": 1}
