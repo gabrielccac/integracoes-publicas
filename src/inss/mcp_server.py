@@ -23,7 +23,8 @@ def get_inss_payments(cpf: str, password: str = "", medical_report_nb: str = "",
         years: int = 1, start_date: str = "", end_date: str = "",
         include_payments: bool = True, include_letters: bool = False,
         letter_benefit_numbers: list[str] | None = None,
-        fast_interactions: bool = False, batch_captcha: bool = False) -> dict:
+        fast_interactions: bool = False, batch_captcha: bool = False,
+        include_statement: bool = False) -> dict:
     """Query Meu INSS through the same HTTP login/extraction path as inss-query.
 
     The GOV.BR password is read from GOVBR_PASSWORD in the local .env unless
@@ -34,6 +35,8 @@ def get_inss_payments(cpf: str, password: str = "", medical_report_nb: str = "",
     Set include_payments=False for metadata/documents only. include_letters=True
     downloads all session concession letters; letter_benefit_numbers selects NBs.
     concession_letters contains persistent local PDF paths for requested letters.
+    Set include_statement=True to solve the HISCRE reCAPTCHA challenge automatically
+    and save the official statement PDF; statement returns its status and file_path.
     benefits lists all session benefits; payments include their benefit_number.
     medical_reports lists eligible benefits, not confirmed PDF availability.
     Set medical_report_nb to a benefit_number from that list to download its PDF;
@@ -58,8 +61,8 @@ def get_inss_payments(cpf: str, password: str = "", medical_report_nb: str = "",
         if start_date:
             command.extend(["--start-date", start_date, "--end-date", end_date])
         for enabled, flag in ((not include_payments, "--skip-payments"),
-                (include_letters, "--include-letters"), (fast_interactions, "--fast-interactions"),
-                (batch_captcha, "--batch-captcha")):
+                (include_letters, "--include-letters"), (include_statement, "--include-statement"),
+                (fast_interactions, "--fast-interactions"), (batch_captcha, "--batch-captcha")):
             if enabled:
                 command.append(flag)
         for nb in selected:
@@ -95,7 +98,8 @@ def get_inss_payments(cpf: str, password: str = "", medical_report_nb: str = "",
             raise RuntimeError("Meu INSS customer request failed")
         letters = data.get("concession_letters", [])
         report = data.get("medical_report")
-        documents = letters + ([report] if report else [])
+        statement = data.get("statement")
+        documents = letters + ([report] if report else []) + ([statement] if statement else [])
         if any(document.get("file") for document in documents):
             try:
                 DOCUMENTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -130,6 +134,8 @@ def get_inss_payments(cpf: str, password: str = "", medical_report_nb: str = "",
             "medical_reports": data.get("medical_reports", []),
             "medical_reports_error": data.get("medical_reports_error"),
             "medical_report": report,
+            "statement": statement,
+            "statement_requested": data.get("statement_requested", False),
             "token_validity": data.get("token_validity"),
             "complete": data.get("complete", True),
             "partial": data.get("partial", False),
