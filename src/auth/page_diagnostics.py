@@ -35,9 +35,10 @@ class Signals(HTMLParser):
         self.has_form |= tag == 'form'
         self.has_button |= tag == 'button'
         if tag == 'input' and str(attrs.get('type', 'text')).lower() not in ('hidden', 'submit', 'button'):
-            names = [str(attrs.get(k, '')).lower() for k in ('name', 'id')]
+            names = [re.sub(r'[^a-z0-9]', '', str(attrs.get(k, '')).lower()) for k in ('name', 'id')]
             self.has_otp |= (attrs.get('autocomplete') == 'one-time-code'
-                             or any(name in ('otpinput', 'otp', 'totp', 'totpinput') for name in names))
+                             or any(name in ('otpinput', 'otp', 'totp', 'totpinput', 'emailcode', 'smscode')
+                                    for name in names))
         self.has_refresh |= tag == 'meta' and str(attrs.get('http-equiv', '')).lower() == 'refresh'
 
     def handle_endtag(self, tag):

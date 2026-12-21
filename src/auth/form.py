@@ -10,6 +10,14 @@ from html.parser import HTMLParser
 
 
 @dataclass
+class FormButton:
+    type: str = "submit"
+    name: str = ""
+    value: str = field(default="", repr=False)
+    text: str = ""
+
+
+@dataclass
 class Form:
     action: str = ""
     method: str = "get"
@@ -17,6 +25,7 @@ class Form:
     submit_name: str | None = None
     submit_value: str | None = None
     form_id: str | None = None
+    buttons: list[FormButton] = field(default_factory=list, repr=False)
 
     def payload(self, **overrides) -> dict[str, str]:
         data = dict(self.fields)
@@ -32,6 +41,7 @@ class _Parser(HTMLParser):
         self.forms: list[Form] = []
         self._current: Form | None = None
         self._in_form = False
+        self._button: FormButton | None = None
 
     def handle_starttag(self, tag, attrs):
         a = {k.lower(): (v or "") for k, v in attrs}
@@ -49,9 +59,13 @@ class _Parser(HTMLParser):
         if "disabled" in a:
             return
         if tag == "button":
-            if a.get("type", "submit").lower() == "submit" and a.get("name") and not self._current.submit_name:
-                self._current.submit_name = a["name"]
-                self._current.submit_value = a.get("value", "")
+            button = FormButton(type=a.get("type", "submit").lower(), name=a.get("name", ""),
+                                value=a.get("value", ""))
+            self._current.buttons.append(button)
+            self._button = button
+            if button.type == "submit" and button.name and not self._current.submit_name:
+                self._current.submit_name = button.name
+                self._current.submit_value = button.value
             return
         if tag == "input":
             name, typ = a.get("name"), (a.get("type") or "text").lower()
@@ -70,10 +84,18 @@ class _Parser(HTMLParser):
                 return
             self._current.fields[name] = a.get("value", "on" if typ in ("checkbox", "radio") else "")
 
+    def handle_data(self, data):
+        if self._button is not None:
+            self._button.text += data
+
     def handle_endtag(self, tag):
-        if tag == "form":
+        if tag == "button" and self._button is not None:
+            self._button.text = " ".join(self._button.text.split())[:120]
+            self._button = None
+        elif tag == "form":
             self._in_form = False
             self._current = None
+            self._button = None
 
 
 def parse_forms(html: str) -> list[Form]:

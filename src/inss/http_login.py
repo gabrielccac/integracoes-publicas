@@ -33,7 +33,7 @@ from .http_errors import observe, request_failure
 PORTAL = "https://meu.inss.gov.br/"
 API = "https://vip-pmeuinss-api.inss.gov.br/apis/"
 CLIENT = "autorizar.meu.inss.gov.br"
-MODEL = "meta/muse-spark-1.3-contributor"
+MODEL = "meta/muse-ember-1.1"
 
 
 def response_json(response, receipt):
@@ -117,7 +117,8 @@ def renew(session, cpf, *, receipt=None):
             sso.cookies.update(session.cookies)
             api.headers["User-Agent"] = ua
             scope = parse_qs(urlsplit(browser_login.AUTHZ).query)["scope"][0]
-            auth = GovBrAuth(sso, NullCaptcha(), client_id=CLIENT, redirect_uri=PORTAL, scope=scope)
+            auth = GovBrAuth(sso, NullCaptcha(), client_id=CLIENT, redirect_uri=PORTAL, scope=scope,
+                             auto_authorize=True)
             hops = auth.resume()
             receipt.update(oauth_callback_received=True, redirect_hops=len(hops))
             verify_api(api, auth.authorization_code, cpf, receipt)
@@ -167,7 +168,7 @@ def finish_oauth(auth, receipt):
 
 
 def login(session, cpf, password, api_key, *, receipt=None, optimize_interactions=False,
-          batch_captcha=False, aria_selection=False):
+          batch_captcha=False, aria_selection=False, oauth_code_only=False):
     """Populate a caller-owned fresh requests.Session, or raise a sanitized error.
 
     One login per call, without password/token retries. Chrome and Xvfb close
@@ -331,7 +332,7 @@ def login(session, cpf, password, api_key, *, receipt=None, optimize_interaction
             receipt["captcha_http_accepted_password_form"] = True
             scope = parse_qs(urlsplit(browser_login.AUTHZ).query)['scope'][0]
             auth = GovBrAuth(session, NullCaptcha(), client_id=CLIENT, redirect_uri=PORTAL,
-                             scope=scope, diagnostics=receipt)
+                             scope=scope, diagnostics=receipt, auto_authorize=True)
             auth.page = page
             auth.state = expected_state.get("value")
             phase("release_browser")
@@ -343,6 +344,12 @@ def login(session, cpf, password, api_key, *, receipt=None, optimize_interaction
         hops = finish_oauth(auth, receipt)
         receipt["oauth_callback_received"] = True
         receipt["redirect_hops"] = len(hops)
+        if oauth_code_only:
+            if not auth.authorization_code:
+                raise AuthError("oauth_code_missing")
+            receipt["oauth_code"] = auth.authorization_code
+            receipt.update(success=True, code="ok")
+            return receipt
         phase("http_api_session")
         verify_api(session, auth.authorization_code, cpf, receipt)
         receipt.update(success=True, code="ok")

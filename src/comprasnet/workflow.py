@@ -51,8 +51,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="comprasnet-chrome-",
                                      ignore_cleanup_errors=True) as profile:
         browser = ManagedBrowser(profile_dir=profile)
-        cdp = browser.start()
         try:
+            cdp = browser.start(wait_ready=True)
             with sync_playwright() as p:
                 chrome = p.chromium.connect_over_cdp(cdp)
                 try:

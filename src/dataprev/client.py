@@ -298,13 +298,17 @@ class DataprevClient:
 
     def check(self) -> dict:
         """Credencial utilizável: identidade, vínculo familiar e validade declarada."""
+        return self.checked_session()[1]
+
+    def checked_session(self) -> tuple[str, dict]:
+        """Identidade verificada para a operação e, separadamente, dados do recibo."""
         cpf = self.identity()
         if self.subject() and self.subject() != cpf:
             raise ServiceError("identity_mismatch")
         profile = self.profile(cpf)
-        return {"cpf_mask": mask(cpf), "numero_familiar": str(profile["numeroFamiliar"]),
-                "perfil": (profile.get("tipoPerfil") or {}).get("nome"),
-                "seconds_left": self.seconds_left()}
+        return cpf, {"cpf_mask": mask(cpf), "numero_familiar": str(profile["numeroFamiliar"]),
+                     "perfil": (profile.get("tipoPerfil") or {}).get("nome"),
+                     "seconds_left": self.seconds_left()}
 
     def comprovante(self, cpf: str = "", *, representante_legal: bool = False) -> dict:
         """Comprovante de cadastro: PDF principal mais a folha de validação e o QR code."""
