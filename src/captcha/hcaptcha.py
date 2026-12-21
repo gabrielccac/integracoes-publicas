@@ -7,6 +7,7 @@ import time
 
 from PIL import Image, ImageChops, ImageStat
 
+from . import dom
 from .extractor import clamp_clip, find_grid, split_header, split_tiles, tile_centers_page
 from .solver import solve
 
@@ -189,12 +190,16 @@ def extract_prompt_images(crop, grid, out_dir, rnd):
 
 
 def ask_model(text_img, tiles, ref_img, model, reasoning_effort, api_key,
-              vision_solver=None, vision_session=None):
+              vision_solver=None, vision_session=None, prompt_text=None, composite=False):
     """Chamada ao modelo de visão, isolada para poder ser medida e testada."""
     usage = {}
     kwargs = {"api_key": api_key} if api_key is not None else {}
     if vision_solver is None and vision_session is not None:
         kwargs["session"] = vision_session
+    if prompt_text is not None:
+        kwargs["prompt_text"] = prompt_text
+    if composite:
+        kwargs["composite"] = True
     solve_images = vision_solver if vision_solver is not None else solve
     picks = solve_images(text_img, tiles, model, ref_img=ref_img,
                          reasoning_effort=reasoning_effort, usage=usage, **kwargs)
@@ -290,10 +295,83 @@ def await_verdict(page, crop, grid, success_selector=None):
     return state, next_round, round(time.monotonic() - started, 1)
 
 
+def solve_round_dom(page, out_dir, rnd, model, reasoning_effort=None,
+                    success_selector=None, *, api_key=None, interactions=None,
+                    vision_solver=None, vision_session=None):
+    """DOM path: read prompt/tiles from the hCaptcha iframe, confirm via aria-pressed.
+
+    Returns None when the DOM grid is unavailable or its images cannot be
+    loaded, so the caller can fall back to the screenshot extractor.
+    """
+    info = {"round": rnd, "extraction": "dom"}
+    click_fn = interactions.click if interactions is not None else click
+    t0 = time.monotonic()
+    state = dom.read(page, timeout_s=6)
+    info["modal_wait_s"] = round(time.monotonic() - t0, 1)
+    if state is None:
+        return None
+    info["capture_s"] = round(time.monotonic() - t0, 1)
+    t0 = time.monotonic()
+    try:
+        tiles, ref_img = dom.load_images(state, vision_session)
+    except Exception:
+        return None
+    info["has_ref"] = ref_img is not None
+    info["extract_s"] = round(time.monotonic() - t0, 1)
+    t0 = time.monotonic()
+    composite = os.environ.get("INSS_CAPTCHA_COMPOSITE") == "1"
+    try:
+        picks, usage = ask_model(None, tiles, ref_img, model, reasoning_effort, api_key,
+                                 vision_solver, vision_session, prompt_text=state["prompt"],
+                                 composite=composite)
+    except Exception as erro:
+        info["solve_s"] = round(time.monotonic() - t0, 1)
+        info["solve_error"] = str(erro)[:200]
+        return False, info
+    info["solve_s"] = round(time.monotonic() - t0, 1)
+    if usage:
+        info["model_usage"] = usage
+    info["model_picks"] = picks
+    if not picks:
+        return False, {**info, "why": "empty-picks"}
+    t0 = time.monotonic()
+    for n in picks:
+        dom.click_tile(page, state, n, click_fn)
+    confirmed, observed = dom.wait_selection(state["frame"], picks)
+    if not confirmed:
+        missing = sorted(set(picks) - observed)
+        fresh = dom.read(page) or state
+        for n in missing:
+            dom.click_tile(page, fresh, n, click_fn)
+        confirmed, observed = dom.wait_selection(fresh["frame"], picks)
+    if not confirmed:
+        info["click_s"] = round(time.monotonic() - t0, 1)
+        info["observed_selection"] = sorted(observed)
+        return False, {**info, "why": "selection_not_confirmed"}
+    fresh = dom.read(page) or state
+    if not dom.click_verify(page, fresh, click_fn):
+        info["click_s"] = round(time.monotonic() - t0, 1)
+        return False, {**info, "why": "verify_button_missing"}
+    info["submitted"] = True
+    info["click_s"] = round(time.monotonic() - t0, 1)
+    state_after, next_round, verdict_s = dom.await_verdict(page, fresh, success_selector)
+    if next_round:
+        info["next_round_ready"] = True
+    info["state_after"] = state_after
+    info["verdict_s"] = verdict_s
+    return bool(state_after["tok"] > 0 or state_after["done"]), info
+
+
 def solve_round(page, out_dir, rnd, model, reasoning_effort=None,
                 success_selector=None, *, api_key=None, interactions=None, vision_solver=None,
-                vision_session=None):
+                vision_session=None, dom_captcha=False):
     """One extract->solve->click round. Returns (done_bool, info_dict)."""
+    if dom_captcha:
+        result = solve_round_dom(page, out_dir, rnd, model, reasoning_effort, success_selector,
+                                 api_key=api_key, interactions=interactions,
+                                 vision_solver=vision_solver, vision_session=vision_session)
+        if result is not None:
+            return result
     info = {"round": rnd}
     t0 = time.monotonic()
     crop, grid, clip, motivo = capture_challenge(page, out_dir, rnd, interactions, vision_solver)

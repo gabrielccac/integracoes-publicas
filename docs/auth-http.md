@@ -87,6 +87,15 @@ python scripts/govbr_http_docker.py --fast-interactions --batch-captcha
 inss-login-http --env-file .env --fast-interactions --batch-captcha
 ```
 
+`--dom-captcha` reads the challenge from the hCaptcha iframe DOM instead of
+screenshots: the prompt text, the nine tile image URLs, the reference image URL
+and the advance/verify button are evaluated in the iframe's execution context,
+the tile images are downloaded in parallel, the instruction is sent as text (no
+header image) and the selection is confirmed from `aria-pressed` instead of
+screenshot marks. A new round is detected from the DOM signature. When the grid
+is not readable (for example during a reset), the round falls back to the
+screenshot extractor. It can be combined with the other flags.
+
 The receipt's `captcha_batch` contains only counters for model requests, batch
 requests, cached-round hits and per-round fallback reasons. Signed asset URLs,
 images, predictions, model keys and authentication tokens are never exported.
