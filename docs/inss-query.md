@@ -19,6 +19,7 @@ the existing calendar-window rules, not a promise of exactly 365 days.
 | `start_date`, `end_date` | `--start-date`, `--end-date` | Both ISO dates; split into at most five nonoverlapping API windows |
 | `include_payments=False` | `--skip-payments` | No credit-history requests |
 | `include_letters=True` | `--include-letters` | All concession letters in this session |
+| `include_statement=True` | `--include-statement` | Solve the HISCRE reCAPTCHA and save the official statement PDF |
 | `letter_benefit_numbers=[...]` | repeat `--letter-nb` | Only those letters; enables downloads without `include_letters` |
 | `medical_report_nb="..."` | `--medical-report-nb` | Only the selected eligible medical PDF |
 | `fast_interactions=True` | `--fast-interactions` | Optional visual readiness/shorter interaction margins |
@@ -29,6 +30,14 @@ date pairs, unsupported ranges and malformed NBs stop before login. Document NBs
 must belong to the authenticated session; medical eligibility is checked too.
 Selecting documents does not automatically omit payments: set
 `include_payments=False` when only documents/metadata are needed.
+
+`include_statement=True` is opt-in and uses the same `OPENROUTER_API_KEY` to
+solve the HISCRE reCAPTCHA v2 challenge. It runs in parallel with the post-login
+extraction and saves `extrato-meu-inss.pdf` in the output directory. The token is
+single-use and never serialized. A solver/download failure is reported as a
+partial result in `errors` with component `statement`; it does not discard other
+components. See [HISCRE PDF reCAPTCHA flow](hiscre-recaptcha.md) for the path and
+mode rules.
 
 With Linux Chrome/Xvfb/fonts installed:
 

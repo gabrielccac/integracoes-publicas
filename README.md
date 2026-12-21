@@ -8,8 +8,10 @@ login on Comprasnet. `runner.py` keeps the existing INSS command.
 [`inss-query` and the MCP](docs/inss-query.md) share the browser-to-HTTP login:
 Chrome handles bootstrap, CPF and captcha, then closes before password/API login.
 The default query requests one recent API year of payments and no PDFs. Select
-dates, omit payment history or request specific documents. Failed windows and
-documents are reported alongside successful results. The login-only
+dates, omit payment history or request specific documents. Use
+`--include-statement` (or MCP `include_statement=True`) to solve the HISCRE
+reCAPTCHA and save the official statement PDF. Failed windows and documents are
+reported alongside successful results. The login-only
 [`inss-login-http` command](docs/auth-http.md) remains available separately.
 
 ## Setup
