@@ -11,6 +11,7 @@ import json
 import re
 import tempfile
 from pathlib import Path
+from urllib.parse import quote
 
 import requests
 
@@ -47,16 +48,55 @@ def _document(kind, filename, content, **extra):
             "base64": base64.b64encode(content).decode(), **extra}
 
 
-def _statement(headers, cpf, window):
+CAPTCHA_MODES = {"desafio": "", "invisivel": "/captcha-silencioso"}
+
+
+def _captcha_options(options):
+    token = options.get("captcha_token") or ""
+    if not isinstance(token, str) or len(token) > 8192 or any(ord(char) < 33 for char in token):
+        raise ValueError("invalid captcha token")
+    mode = options.get("captcha_mode") or "desafio"
+    if mode not in CAPTCHA_MODES:
+        raise ValueError("invalid captcha mode")
+    return token, mode
+
+
+def _statement_url(cpf, window, captcha_token="", captcha_mode="desafio"):
     first, last = window
-    result = {"window": f"{first}/{last}", "http_status": None}
+    url = f"{API}/hiscreServices/historicocreditosPdf/{cpf.lstrip('0')}/{first}/{last}"
+    if not captcha_token:
+        return url
+    if captcha_mode not in CAPTCHA_MODES:
+        raise ValueError("invalid captcha mode")
+    suffix = CAPTCHA_MODES[captcha_mode]
+    return f"{url}{suffix}?captcha={quote(captcha_token, safe='')}"
+
+
+def _captcha_required(response):
     try:
-        response = requests.get(f"{API}/hiscreServices/historicocreditosPdf/{cpf.lstrip('0')}/{first}/{last}",
-                                headers=headers, timeout=TIMEOUT, allow_redirects=False)
+        body = json.loads(response.content.decode("utf-8", "replace"))
+    except (ValueError, AttributeError):
+        return False
+    if not isinstance(body, dict):
+        return False
+    message = str(body.get("mensagem") or body.get("message") or "").lower()
+    return bool(body.get("captcha")) or "robô" in message or "robo" in message
+
+
+def _statement(headers, cpf, window, captcha_token="", captcha_mode="desafio"):
+    result = {"window": f"{window[0]}/{window[1]}", "http_status": None}
+    url = _statement_url(cpf, window, captcha_token, captcha_mode)
+    try:
+        response = requests.get(url, headers=headers, timeout=TIMEOUT, allow_redirects=False)
         result["http_status"] = response.status_code
         content = _pdf(response) if response.status_code == 200 else None
         if content is None:
-            result["error"] = "documento_indisponivel" if response.status_code == 404 else "resposta_sem_pdf"
+            if response.status_code == 404:
+                result["error"] = "documento_indisponivel"
+            elif response.status_code == 200 and _captcha_required(response):
+                result["error"] = "captcha_required"
+            else:
+                result["error"] = "resposta_sem_pdf"
         return result, content
     except requests.RequestException:
         result["error"] = "falha_de_rede"
@@ -84,6 +124,7 @@ def _protocol(headers, number):
 
 def run(session, cpf, options):
     years = int(options.get("years", 5))
+    captcha_token, captcha_mode = _captcha_options(options)
     protocol = str(options.get("protocol") or "")
     auth = session.headers["Authorization"].removeprefix("Bearer ")
     mi = session.headers["miToken"]
@@ -100,7 +141,7 @@ def run(session, cpf, options):
             ThreadPoolExecutor(max_workers=5) as pool:
         folder = Path(temporary)
         history = pool.submit(extract, cpf, auth, mi, windows, session=session, include_userinfo=False)
-        statement = pool.submit(_statement, headers, cpf, windows[0])
+        statement = pool.submit(_statement, headers, cpf, windows[0], captcha_token, captcha_mode)
         letters = pool.submit(concession_letters, auth, mi, folder, session=session)
         medical = []
         if options.get("medical_reports"):
