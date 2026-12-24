@@ -11,7 +11,7 @@ from captcha.interactions import DynamicInteractions
 
 from .token import PASSWORD_SELECTOR
 
-MODEL = "meta/muse-spark-1.3-contributor"
+MODEL = "meta/muse-ember-1.1"
 
 MAX_ROUNDS = 3
 
