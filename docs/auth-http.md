@@ -58,8 +58,8 @@ inss-login-http --env-file .env --out runs/auth-http
 ```
 
 `--fast-interactions` is opt-in on both the CLI and Docker launcher. It confirms
-the 3x3 widget's teal check marks and visual stability instead of sleeping 2.5 s
-per round, and uses smaller fixed click/focus margins. CPF typing cadence,
+the 3x3 widget's `aria-pressed` selection state instead of sleeping 2.5 s per
+round, and uses smaller fixed click/focus margins. CPF typing cadence,
 Chrome/CDP/default context and viewport remain the same. CPF submission waits for
 the displayed value and enabled button. Missing selection confirmation stops with
 `captcha_selection_not_confirmed`, without retrying clicks or posting a password.

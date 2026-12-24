@@ -168,7 +168,7 @@ def finish_oauth(auth, receipt):
 
 
 def login(session, cpf, password, api_key, *, receipt=None, optimize_interactions=False,
-          batch_captcha=False, aria_selection=False, oauth_code_only=False):
+          batch_captcha=False, aria_selection=True, oauth_code_only=False):
     """Populate a caller-owned fresh requests.Session, or raise a sanitized error.
 
     One login per call, without password/token retries. Chrome and Xvfb close
@@ -393,7 +393,7 @@ def main():
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--out", type=Path, default=Path("runs/auth-http"))
     parser.add_argument('--fast-interactions',action='store_true',
-                        help='Confirm captcha selections visually and shorten interaction pauses')
+                        help='Confirm captcha selections via aria-pressed and shorten interaction pauses')
     parser.add_argument('--batch-captcha',action='store_true',
                         help='Analyze preloaded challenge images together, with per-round fallback')
     args = parser.parse_args()
