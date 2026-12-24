@@ -58,6 +58,11 @@ receives the resulting `access_token` or `miToken`.
    `inss.api_client.fetch(credentials, path, query)` for allowlisted, bounded
    requests with token redaction.
 
+The claims carried by `access_token` and `miToken` (identity, GOV.BR level and
+scopes, `pessoa`, `perfil`, benefits, and requests) are catalogued in
+[token-claims.md](token-claims.md). They are snapshots from token issuance, not
+a substitute for official endpoints or payment history.
+
 Never log or persist the OAuth code, `access_token`, `miToken`, CPF, password or
 cookies. Send the headers only to `https://vip-pmeuinss-api.inss.gov.br/apis`.
 The OAuth code is single-use and short-lived; failed logins return no code.
