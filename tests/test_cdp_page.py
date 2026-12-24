@@ -58,6 +58,10 @@ FRAME = b"""<!DOCTYPE html><html><body>
 <div class="task-grid" style="width:120px;height:80px;background:#0af">grid</div>
 </body></html>"""
 
+FRAME_IMAGE = b"""<!DOCTYPE html><html><body>
+<img src="/pixel.png" alt="">
+</body></html>"""
+
 FORM = b"""<!DOCTYPE html><html><body>
 <form method="post" action="/sso/post">
   <input type="hidden" name="h-captcha-response" value="">
@@ -90,6 +94,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             self._send(PAGE, "text/html; charset=utf-8")
         elif self.path == "/frame":
             self._send(FRAME, "text/html; charset=utf-8")
+        elif self.path == "/frame-image":
+            self._send(FRAME_IMAGE, "text/html; charset=utf-8")
         elif self.path == "/pixel.png":
             self._send(_png_bytes(), "image/png")
         elif self.path == "/form":
@@ -497,6 +503,47 @@ def test_response_events_expose_body(page, site):
         image = next(r for r in captured if r.url.endswith("/pixel.png"))
         assert image.status == 200
         assert image.body().startswith(b"\x89PNG\r\n\x1a\n")
+    finally:
+        page.remove_listener("response", capture)
+
+
+def test_cross_origin_iframe_response_events_expose_body(page, site):
+    other = site.replace("127.0.0.1", "localhost")
+    page.goto(site + "/", wait_until="load")
+    page.evaluate(
+        "(src) => { const f = document.createElement('iframe');"
+        " f.id = 'oopif'; f.src = src; document.body.appendChild(f); }",
+        other + "/frame-image",
+    )
+    deadline = time.monotonic() + 10
+    frame = None
+    while frame is None and time.monotonic() < deadline:
+        frame = next((f for f in page.frames if f.url.endswith("/frame-image")), None)
+        if frame is None:
+            time.sleep(0.05)
+    assert frame is not None
+    # Wait until the iframe's target session is attached before making a child-only request.
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline and getattr(frame, "_session_id", None) is None:
+        time.sleep(0.02)
+    captured = []
+    arrived = threading.Event()
+
+    def capture(response):
+        if response.url.startswith(other) and response.url.endswith("/json"):
+            captured.append(response)
+            arrived.set()
+
+    page.on("response", capture)
+    try:
+        frame.evaluate("() => fetch('/json', {cache: 'no-store'}).then((r) => r.text())")
+        deadline = time.monotonic() + 10
+        while not arrived.is_set() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert arrived.is_set()
+        document = captured[0]
+        assert document.status == 200
+        assert document.body() == b'{"served":"origin"}'
     finally:
         page.remove_listener("response", capture)
 
