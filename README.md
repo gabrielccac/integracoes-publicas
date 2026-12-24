@@ -145,7 +145,7 @@ you accept. Set the client's tool timeout to at least five minutes.
 ```bash
 docker build -t captcha-inss:local .
 python3 docker_run.py --cpf YOUR_CPF --out runs/customer \
-  --model meta/muse-spark-1.3-contributor --reasoning-effort minimal
+  --model meta/muse-ember-1.1 --reasoning-effort minimal
 ```
 
 To validate Comprasnet inside the same image:
