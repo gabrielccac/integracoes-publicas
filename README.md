@@ -132,6 +132,9 @@ OCR, which is not included. Parsing uses local Poppler, with no model call.
 both session tokens, plus the shortest remaining lifetime. It contains no raw
 tokens. This is a snapshot of JWT claims, not a guarantee of future validity:
 revocation can happen earlier. No session token is retained for reuse.
+The claims inside `access_token` and `miToken` (GOV.BR level/scopes, person,
+profile, benefits and requests) are documented in
+[docs/token-claims.md](docs/token-claims.md).
 
 The tool returns the source payment status, paid flag, bank-return flag,
 payment date, validity dates, and amount. These fields should not be treated

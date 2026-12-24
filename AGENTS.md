@@ -52,7 +52,8 @@ The diff gate checks for drift against the OpenAPI artifact in the Git index.
 - Use `docs/hosted-api.md` for hosted endpoints and client behavior.
 - Use `docs/auth-http.md` for HTTP authentication and `docs/cdp-page-client.md`
   for browser page control.
-- Use `docs/session-tokens.md` for session token handling.
+- Use `docs/session-tokens.md` for session token handling and
+  `docs/token-claims.md` for the claims inside `access_token` and `miToken`.
 - Use `docs/docker-browser.md` for browser runtime setup and
   `docs/egress-blocking.md` for outbound network controls.
 

@@ -39,6 +39,10 @@ O código usa o `exp` recebido em cada token. A validade útil é limitada pelo
 primeiro que expira: um `miToken` de 24 horas não torna utilizável um
 `access_token` que já expirou após uma hora.
 
+O catálogo dos claims de cada token (identidade, nível/escopos GOV.BR, pessoa,
+perfil, benefícios e pedidos), com exemplos sintéticos e cuidados de PII, está
+em [token-claims.md](token-claims.md).
+
 ## Renovação somente por HTTP, sem reabrir o navegador
 
 Esse é um objetivo diferente de reutilizar tokens válidos ou de enviar a senha
