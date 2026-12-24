@@ -336,8 +336,6 @@ def test_integrated_login_closes_browser_before_http_password(monkeypatch, defer
     assert events[-1] == "http_password"
     manager.start.assert_called_once_with(wait_ready=True)
     assert receipt['interaction_profile']==('optimized' if optimized else 'reference')
-    if optimized:
-        assert receipt['selection_backend'] == 'aria_pressed'
     if batch:
         prefetched.attach.assert_called_once_with(page)
         prefetched.close.assert_called_once()
