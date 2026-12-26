@@ -47,26 +47,37 @@ def parse_picks(text: str, count: int) -> list[int]:
     return sorted({value for value in values if 1 <= value <= count})
 
 
-def _tile_srcs(tiles, count: int) -> list[str]:
-    result = []
-    for index in range(count):
-        try:
-            result.append(tiles.nth(index).get_attribute("src") or "")
-        except PlaywrightError:
-            result.append("")
-    return result
+def _tile_srcs(bframe) -> list[str]:
+    try:
+        return bframe.evaluate(
+            """() => Array.from(document.querySelectorAll('td.rc-imageselect-tile')).map(
+                td => { const image = td.querySelector('img');
+                        return (image && (image.currentSrc || image.src)) || ''; })""")
+    except PlaywrightError:
+        return []
 
 
 def _bframe(page):
-    return next((frame for frame in page.frames if "bframe" in (frame.url or "")), None)
+    frames = [frame for frame in page.frames if "bframe" in (frame.url or "")]
+    for frame in frames:
+        try:
+            box = frame.frame_element().bounding_box()
+            if box and box["width"] > 0 and box["height"] > 0:
+                return frame
+        except PlaywrightError:
+            continue
+    return frames[0] if frames else None
 
 
-def _wait_images_ready(page, tiles, count: int, timeout: float = 4) -> bool:
+def _wait_images_ready(page, bframe, timeout: float = 4) -> bool:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         try:
-            ready = tiles.locator("img").evaluate_all(
-                "els => els.length > 0 && els.every(e => e.complete && e.naturalWidth > 5)")
+            ready = bframe.evaluate(
+                """() => { const images = Array.from(
+                        document.querySelectorAll('td.rc-imageselect-tile img'));
+                    return images.length > 0 && images.every(
+                        image => image.complete && image.naturalWidth > 5); }""")
             if ready:
                 page.wait_for_timeout(250)
                 return True
@@ -90,55 +101,99 @@ def _instructions(bframe) -> str:
     return ""
 
 
+def _tile_rects(bframe):
+    rects = bframe.evaluate(
+        """() => Array.from(document.querySelectorAll('td.rc-imageselect-tile')).map(
+            e => { const r = e.getBoundingClientRect();
+                   return [r.x, r.y, r.width, r.height]; })""")
+    if not rects or any(len(rect) != 4 or rect[2] <= 0 or rect[3] <= 0 for rect in rects):
+        raise RuntimeError("tile_box_missing")
+    return rects
+
+
+def _build_sheet(png: bytes, body: dict, rects, count: int) -> bytes:
+    image = Image.open(io.BytesIO(png)).convert("RGB")
+    if body["width"] <= 0 or body["height"] <= 0:
+        raise RuntimeError("challenge_body_missing")
+    scale_x = image.width / body["width"]
+    scale_y = image.height / body["height"]
+    crops = []
+    for rect in rects:
+        x = max(0, int(round((rect[0] - body["x"]) * scale_x)))
+        y = max(0, int(round((rect[1] - body["y"]) * scale_y)))
+        right = min(image.width, int(round((rect[0] + rect[2] - body["x"]) * scale_x)))
+        bottom = min(image.height, int(round((rect[1] + rect[3] - body["y"]) * scale_y)))
+        if right - x < 8 or bottom - y < 8:
+            raise RuntimeError("tile_crop_invalid")
+        crops.append(image.crop((x, y, right, bottom)))
+    cols = 3 if count <= 9 else 4
+    cell = 200
+    sheet = Image.new("RGB", (cols * cell, ((count + cols - 1) // cols) * cell), "white")
+    draw = ImageDraw.Draw(sheet)
+    for index, tile in enumerate(crops):
+        cell_x = (index % cols) * cell
+        cell_y = (index // cols) * cell
+        sheet.paste(tile.resize((cell, cell), Image.Resampling.LANCZOS), (cell_x, cell_y))
+        draw.rectangle([cell_x + 2, cell_y + 2, cell_x + 42, cell_y + 34],
+                       fill="white", outline="black")
+        draw.text((cell_x + 10, cell_y + 8), str(index + 1), fill="black")
+    buffer = io.BytesIO()
+    sheet.save(buffer, format="JPEG", quality=88)
+    return buffer.getvalue()
+
+
 def _capture_grid(page, bframe):
     last_error = None
-    for _attempt in range(3):
+    for _attempt in range(4):
+        stage = "tile_grid_missing"
         try:
-            tiles = bframe.locator("td.rc-imageselect-tile")
-            tiles.first.wait_for(timeout=10000)
-            count = tiles.count()
-            page.wait_for_timeout(300)
-            _wait_images_ready(page, tiles, count)
-            boxes = [tiles.nth(index).bounding_box() for index in range(count)]
-            if any(not box or box.get("width", 0) <= 0 or box.get("height", 0) <= 0 for box in boxes):
-                raise RuntimeError("tile_box_missing")
+            deadline = time.monotonic() + 8
+            count = 0
+            while time.monotonic() < deadline:
+                try:
+                    count = bframe.evaluate(
+                        "() => document.querySelectorAll('td.rc-imageselect-tile').length")
+                except PlaywrightError:
+                    count = 0
+                if count:
+                    break
+                page.wait_for_timeout(150)
+            if not count:
+                raise RuntimeError("tile_grid_missing")
+            stage = "tile_images_not_ready"
+            if not _wait_images_ready(page, bframe, timeout=3):
+                raise RuntimeError("tile_images_not_ready")
+            stage = "tile_grid_changed"
+            first_rects = _tile_rects(bframe)
+            page.wait_for_timeout(120)
+            rects = _tile_rects(bframe)
+            if len(rects) != len(first_rects):
+                raise RuntimeError("tile_grid_changed")
+            if any(abs(rects[index][0] - first_rects[index][0]) > 1
+                   or abs(rects[index][1] - first_rects[index][1]) > 1
+                   for index in range(len(rects))):
+                raise RuntimeError("tile_grid_moved")
+            count = len(rects)
+            stage = "instruction_missing"
             instruction = _instructions(bframe)
             if not instruction:
                 raise RuntimeError("instruction_missing")
-            png = page.screenshot(timeout=5000)
-            image = Image.open(io.BytesIO(png)).convert("RGB")
-            crops = []
-            for box in boxes:
-                if box is None:
-                    raise RuntimeError("tile_box_missing")
-                x = max(0, int(box["x"]))
-                y = max(0, int(box["y"]))
-                right = min(image.width, int(box["x"] + box["width"]))
-                bottom = min(image.height, int(box["y"] + box["height"]))
-                if right <= x or bottom <= y:
-                    raise RuntimeError("tile_outside_viewport")
-                crops.append(image.crop((x, y, right, bottom)))
-            cols = 3 if count <= 9 else 4
-            cell = 200
-            sheet = Image.new("RGB", (cols * cell, ((count + cols - 1) // cols) * cell), "white")
-            draw = ImageDraw.Draw(sheet)
-            for index, tile in enumerate(crops):
-                cell_x = (index % cols) * cell
-                cell_y = (index // cols) * cell
-                sheet.paste(tile.resize((cell, cell), Image.Resampling.LANCZOS), (cell_x, cell_y))
-                draw.rectangle([cell_x + 2, cell_y + 2, cell_x + 42, cell_y + 34],
-                               fill="white", outline="black")
-                draw.text((cell_x + 10, cell_y + 8), str(index + 1), fill="black")
-            buffer = io.BytesIO()
-            sheet.save(buffer, format="JPEG", quality=88)
-            return instruction, count, tiles, buffer.getvalue()
-        except PlaywrightError as error:
-            last_error = error
-            page.wait_for_timeout(500)
+            stage = "screenshot"
+            png = bframe.locator("body").screenshot(timeout=5000)
+            stage = "body_missing"
+            body = bframe.evaluate(
+                "() => { const r = document.body.getBoundingClientRect();"
+                " return {x: r.x, y: r.y, width: r.width, height: r.height}; }")
+            stage = "sheet"
+            sheet = _build_sheet(png, body, rects, count)
+            return instruction, count, bframe.locator("td.rc-imageselect-tile"), sheet
+        except PlaywrightError:
+            last_error = RuntimeError(stage + "_timeout")
+            page.wait_for_timeout(300)
         except RuntimeError as error:
             last_error = error
-            page.wait_for_timeout(500)
-    raise RecaptchaError("capture_failed:" + type(last_error).__name__)
+            page.wait_for_timeout(300)
+    raise RecaptchaError("capture_failed:" + str(last_error))
 
 
 def _ask_tiles(api_key: str, instruction: str, count: int, sheet: bytes, session) -> list[int]:
@@ -212,20 +267,33 @@ def challenge_token(api_key: str, *, deadline_s: float = 110) -> str:
                 context.add_init_script(
                     "Object.defineProperty(navigator, 'webdriver', {get: () => undefined});")
                 page = context.new_page()
-                page.goto("https://meu.inss.gov.br/", wait_until="commit", timeout=60000)
+                page.goto("https://meu.inss.gov.br/", wait_until="domcontentloaded", timeout=60000)
                 page.wait_for_timeout(1600)
                 page.mouse.move(280, 260)
                 page.mouse.move(540, 420)
                 page.wait_for_timeout(300)
-                page.evaluate(
+                loaded = page.evaluate(
                     """() => new Promise((resolve) => {
+                        const ready = () => !!(window.grecaptcha
+                            && typeof window.grecaptcha.render === 'function');
+                        if (ready()) { resolve(true); return; }
+                        const waitForRender = () => {
+                            const deadline = Date.now() + 5000;
+                            (function check() {
+                                if (ready()) resolve(true);
+                                else if (Date.now() >= deadline) resolve(false);
+                                else setTimeout(check, 50);
+                            })();
+                        };
                         const script = document.createElement('script');
                         script.src = 'https://www.google.com/recaptcha/api.js?render=explicit&hl=pt-BR';
-                        script.onload = () => resolve(true);
+                        script.onload = waitForRender;
                         script.onerror = () => resolve(false);
                         document.head.appendChild(script);
                     })""")
-                page.wait_for_timeout(900)
+                if not loaded:
+                    raise RecaptchaError("recaptcha_script_unavailable")
+                page.wait_for_timeout(100)
                 page.evaluate(
                     """(key) => {
                         const holder = document.createElement('div');
@@ -244,16 +312,22 @@ def challenge_token(api_key: str, *, deadline_s: float = 110) -> str:
                     }""",
                     SITE_KEY,
                 )
-                page.wait_for_timeout(900)
-                for frame in page.frames:
-                    if "anchor" in (frame.url or ""):
-                        try:
-                            frame.locator(".recaptcha-checkbox-border").click(timeout=4000)
-                            break
-                        except PlaywrightError:
-                            pass
+                clicked = False
+                click_deadline = time.monotonic() + 8
+                while time.monotonic() < click_deadline and not clicked:
+                    for frame in page.frames:
+                        if "anchor" in (frame.url or ""):
+                            try:
+                                frame.locator(".recaptcha-checkbox-border").click(timeout=1500)
+                                clicked = True
+                                break
+                            except PlaywrightError:
+                                pass
+                    if not clicked:
+                        page.wait_for_timeout(250)
                 token = ""
-                for _ in range(16):
+                wait_deadline = time.monotonic() + 6
+                while time.monotonic() < wait_deadline:
                     page.wait_for_timeout(250)
                     token = _widget_token(page)
                     if token or _bframe(page) is not None:
@@ -272,7 +346,7 @@ def challenge_token(api_key: str, *, deadline_s: float = 110) -> str:
                         raise RecaptchaError("challenge_frame_missing")
                     instruction, count, tiles, sheet = _capture_grid(page, frame)
                     picks = _ask_tiles(api_key, instruction, count, sheet, session)
-                    before = _tile_srcs(tiles, count)
+                    before = _tile_srcs(frame)
                     for index in picks:
                         try:
                             tiles.nth(index - 1).click(timeout=4000)
@@ -287,13 +361,15 @@ def challenge_token(api_key: str, *, deadline_s: float = 110) -> str:
                         wait_deadline = time.monotonic() + 1.4
                         while time.monotonic() < wait_deadline:
                             page.wait_for_timeout(150)
-                            after = _tile_srcs(tiles, count)
-                            if any(after[i - 1] != before[i - 1] for i in picks):
+                            after = _tile_srcs(frame)
+                            if (len(after) == len(before) and len(after) >= count
+                                    and any(index - 1 < len(after) and after[index - 1] != before[index - 1]
+                                            for index in picks)):
                                 changed = True
                                 break
                     if picks and changed:
                         page.wait_for_timeout(300)
-                        _wait_images_ready(page, tiles, count, timeout=3)
+                        _wait_images_ready(page, frame, timeout=3)
                         continue
                     try:
                         frame.locator("#recaptcha-verify-button").click(timeout=4000)

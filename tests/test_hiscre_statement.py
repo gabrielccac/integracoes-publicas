@@ -8,6 +8,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 import requests
+from PIL import Image
 
 from captcha import recaptcha
 from inss import query, statement
@@ -43,6 +44,25 @@ def test_parse_picks_accepts_valid_array_and_ignores_out_of_range():
     assert recaptcha.parse_picks("[]", 9) == []
     with pytest.raises(recaptcha.RecaptchaError):
         recaptcha.parse_picks("no array", 9)
+
+
+def test_recaptcha_sheet_uses_iframe_screenshot_and_scale():
+    raw = io.BytesIO()
+    Image.new("RGB", (800, 1164), "white").save(raw, format="PNG")
+    rects = [[5 + (index % 3) * 130, 125 + (index // 3) * 130, 130, 130]
+             for index in range(9)]
+    sheet = recaptcha._build_sheet(
+        raw.getvalue(), {"x": 0, "y": 0, "width": 400, "height": 582}, rects, 9)
+    assert Image.open(io.BytesIO(sheet)).size == (600, 600)
+
+
+def test_recaptcha_sheet_rejects_tile_outside_iframe():
+    raw = io.BytesIO()
+    Image.new("RGB", (400, 582), "white").save(raw, format="PNG")
+    rects = [[500, 125, 130, 130]] + [[5, 125, 130, 130]] * 8
+    with pytest.raises(RuntimeError, match="tile_crop_invalid"):
+        recaptcha._build_sheet(
+            raw.getvalue(), {"x": 0, "y": 0, "width": 400, "height": 582}, rects, 9)
 
 
 def test_download_statement_saves_pdf_without_exposing_token(monkeypatch, tmp_path):
