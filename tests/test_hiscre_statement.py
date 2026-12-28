@@ -46,6 +46,56 @@ def test_parse_picks_accepts_valid_array_and_ignores_out_of_range():
         recaptcha.parse_picks("no array", 9)
 
 
+class FakeResponse:
+    def __init__(self, payload):
+        self.payload = payload
+        self.closed = False
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return self.payload
+
+    def close(self):
+        self.closed = True
+
+
+def test_recaptcha_model_retries_empty_content_with_larger_budget():
+    calls = []
+
+    class Session:
+        def post(self, url, **kwargs):
+            calls.append(kwargs["json"])
+            if len(calls) == 1:
+                return FakeResponse({"choices": [{"message": {"content": None},
+                                                   "finish_reason": "length"}]})
+            return FakeResponse({"choices": [{"message": {"content": "[2, 7]"}}]})
+
+    picks = recaptcha._ask_tiles("key", "instruction", 9, b"sheet", Session())
+    assert picks == [2, 7]
+    assert len(calls) == 2
+    assert calls[0]["max_tokens"] == 1024
+    assert calls[0]["model"] == recaptcha.MODEL
+
+
+def test_recaptcha_model_falls_back_after_empty_content():
+    calls = []
+
+    class Session:
+        def post(self, url, **kwargs):
+            calls.append(kwargs["json"])
+            if len(calls) < 3:
+                return FakeResponse({"choices": [{"message": {"content": ""},
+                                                   "finish_reason": "length"}]})
+            return FakeResponse({"choices": [{"message": {"content": "[1]"}}]})
+
+    picks = recaptcha._ask_tiles("key", "instruction", 9, b"sheet", Session())
+    assert picks == [1]
+    assert [call["model"] for call in calls] == [
+        recaptcha.MODEL, recaptcha.MODEL, recaptcha.FALLBACK_MODEL]
+
+
 def test_recaptcha_sheet_uses_iframe_screenshot_and_scale():
     raw = io.BytesIO()
     Image.new("RGB", (800, 1164), "white").save(raw, format="PNG")
