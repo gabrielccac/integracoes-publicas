@@ -19,6 +19,7 @@ from captcha.browser import chrome_binary
 
 SITE_KEY = "6LcUaIkeAAAAANhzdzkoRao671i3gzRFj-RRSUSW"
 MODEL = "meta/muse-spark-1.3"
+FALLBACK_MODEL = "meta/muse-ember-1.1"
 OPENROUTER_API = "https://openrouter.ai/api/v1/chat/completions"
 PROMPT = (
     "You solve a Google reCAPTCHA v2 image selection challenge shown in Brazilian Portuguese. "
@@ -203,14 +204,15 @@ def _ask_tiles(api_key: str, instruction: str, count: int, sheet: bytes, session
         {"type": "image_url", "image_url": {
             "url": "data:image/jpeg;base64," + base64.b64encode(sheet).decode()}},
     ]
-    body = {
-        "model": MODEL,
-        "messages": [{"role": "user", "content": content}],
-        "max_tokens": 512,
-        "reasoning": {"effort": "minimal"},
-        "usage": {"include": True},
-    }
-    for _attempt in range(2):
+    last_reason = "unknown"
+    for model in (MODEL, MODEL, FALLBACK_MODEL):
+        body = {
+            "model": model,
+            "messages": [{"role": "user", "content": content}],
+            "max_tokens": 1024,
+            "reasoning": {"effort": "minimal"},
+            "usage": {"include": True},
+        }
         try:
             response = session.post(
                 OPENROUTER_API,
@@ -223,13 +225,28 @@ def _ask_tiles(api_key: str, instruction: str, count: int, sheet: bytes, session
                 payload = response.json()
             finally:
                 response.close()
-        except (requests.RequestException, ValueError):
-            raise RecaptchaError("solver_provider_error") from None
-        message = ((payload.get("choices") or [{}])[0]).get("message") or {}
+        except requests.HTTPError as error:
+            status = error.response.status_code if error.response is not None else None
+            last_reason = f"http_{status}" if status is not None else "http_error"
+            continue
+        except requests.RequestException:
+            last_reason = "request_error"
+            continue
+        except ValueError:
+            last_reason = "invalid_response_json"
+            continue
+        choice = (payload.get("choices") or [{}])[0]
+        message = choice.get("message") or {}
         text = message.get("content")
         if isinstance(text, str) and text.strip():
-            return parse_picks(text, count)
-    raise RecaptchaError("solver_provider_error")
+            try:
+                return parse_picks(text, count)
+            except RecaptchaError:
+                last_reason = "invalid_reply"
+                continue
+        finish = choice.get("finish_reason") or "empty"
+        last_reason = "empty_content:" + str(finish)[:32]
+    raise RecaptchaError("solver_provider_error:" + last_reason)
 
 
 def _widget_token(page) -> str:
