@@ -400,6 +400,39 @@ def test_finish_rejects_incomplete_or_untrusted_flow(location, response, code):
         assert not a.s.calls
 
 
+CONSENT_HTML = '''
+<p>Autorizar acesso ao Meu INSS</p>
+<form name="confirmationForm" id="confirmationFormId" action="/authorize" method="post">
+  <input type="hidden" name="_csrf" value="csrf-consent">
+  <button type="submit" name="user_oauth_approval" value="false">Negar</button>
+  <button type="submit" name="user_oauth_approval" value="true">Autorizar</button>
+</form>
+'''
+
+
+def test_finish_authorizes_consent_when_enabled():
+    def route(url, method, data):
+        if method == "POST" and urlsplit(url).path == "/authorize":
+            assert data["_csrf"] == "csrf-consent"
+            assert data["user_oauth_approval"] == "true"
+            return Resp(302, headers={"Location":
+                "https://www.comprasnet.gov.br/seguro/landing_sso.asp?code=fixture-code&state=fixture-state"})
+        if urlsplit(url).path == "/authorize":
+            return Resp(200, CONSENT_HTML, url="https://sso.acesso.gov.br/authorize?authorization_id=fixture")
+        if "landing_sso.asp" in url:
+            return Resp(200, "<html>ok</html>", url=url)
+        return Resp(404, "")
+
+    session = FakeSession(route)
+    auth = GovBrAuth(session, StaticToken("unused"), auto_authorize=True)
+    auth.state = "fixture-state"
+    auth._next_location = "https://sso.acesso.gov.br/authorize?authorization_id=fixture&state=fixture-state"
+    hops = auth.finish()
+    assert auth.authorization_code == "fixture-code"
+    assert any(call[0] == "POST" and call[2]["user_oauth_approval"] == "true" for call in session.calls)
+    assert hops[-1][0] == "https://www.comprasnet.gov.br/seguro/landing_sso.asp"
+
+
 def test_redirect_loop_stops_without_retrying_password():
     a = make(FakeSession(lambda *_: Resp(302, headers={"Location": "/login"})))
     a._next_location = "https://sso.acesso.gov.br/login"

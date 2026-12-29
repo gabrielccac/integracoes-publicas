@@ -16,10 +16,11 @@ import requests
 from playwright.sync_api import sync_playwright
 
 from captcha import cdp_page
-from captcha.page_error import PageError, PlaywrightError
+from captcha.page_error import PageError, PlaywrightError as PlaywrightError
 
 from auth.browser_captcha import adopt
 from auth.captcha import NullCaptcha
+from auth.env import load_env_file as load_env_file
 from auth.govbr import AuthError, GovBrAuth
 from auth.handoff import CaptchaHandoff, HANDOFF_SELECTOR, SSO, password_page
 from auth.page_diagnostics import is_upstream_rejection_page
@@ -32,22 +33,7 @@ from .http_errors import observe, request_failure
 PORTAL = "https://meu.inss.gov.br/"
 API = "https://vip-pmeuinss-api.inss.gov.br/apis/"
 CLIENT = "autorizar.meu.inss.gov.br"
-MODEL = "meta/muse-spark-1.3-contributor"
-
-
-def load_env_file(path):
-    """Read literal values, without evaluating shell syntax or interpolating secrets."""
-    values = {}
-    for raw in Path(path).read_text(encoding="utf-8-sig").splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.removeprefix("export ").split("=", 1)
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
-        values[key.strip()] = value
-    return values
+MODEL = "meta/muse-ember-1.1"
 
 
 def response_json(response, receipt):
@@ -131,7 +117,8 @@ def renew(session, cpf, *, receipt=None):
             sso.cookies.update(session.cookies)
             api.headers["User-Agent"] = ua
             scope = parse_qs(urlsplit(browser_login.AUTHZ).query)["scope"][0]
-            auth = GovBrAuth(sso, NullCaptcha(), client_id=CLIENT, redirect_uri=PORTAL, scope=scope)
+            auth = GovBrAuth(sso, NullCaptcha(), client_id=CLIENT, redirect_uri=PORTAL, scope=scope,
+                             auto_authorize=True)
             hops = auth.resume()
             receipt.update(oauth_callback_received=True, redirect_hops=len(hops))
             verify_api(api, auth.authorization_code, cpf, receipt)
@@ -181,7 +168,7 @@ def finish_oauth(auth, receipt):
 
 
 def login(session, cpf, password, api_key, *, receipt=None, optimize_interactions=False,
-          batch_captcha=False, aria_selection=False):
+          batch_captcha=False, aria_selection=False, oauth_code_only=False):
     """Populate a caller-owned fresh requests.Session, or raise a sanitized error.
 
     One login per call, without password/token retries. Chrome and Xvfb close
@@ -345,7 +332,7 @@ def login(session, cpf, password, api_key, *, receipt=None, optimize_interaction
             receipt["captcha_http_accepted_password_form"] = True
             scope = parse_qs(urlsplit(browser_login.AUTHZ).query)['scope'][0]
             auth = GovBrAuth(session, NullCaptcha(), client_id=CLIENT, redirect_uri=PORTAL,
-                             scope=scope, diagnostics=receipt)
+                             scope=scope, diagnostics=receipt, auto_authorize=True)
             auth.page = page
             auth.state = expected_state.get("value")
             phase("release_browser")
@@ -357,6 +344,12 @@ def login(session, cpf, password, api_key, *, receipt=None, optimize_interaction
         hops = finish_oauth(auth, receipt)
         receipt["oauth_callback_received"] = True
         receipt["redirect_hops"] = len(hops)
+        if oauth_code_only:
+            if not auth.authorization_code:
+                raise AuthError("oauth_code_missing")
+            receipt["oauth_code"] = auth.authorization_code
+            receipt.update(success=True, code="ok")
+            return receipt
         phase("http_api_session")
         verify_api(session, auth.authorization_code, cpf, receipt)
         receipt.update(success=True, code="ok")

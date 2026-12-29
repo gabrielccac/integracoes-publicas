@@ -1,4 +1,3 @@
-import pytest
 
 from captcha.hcaptcha import ready_budget
 

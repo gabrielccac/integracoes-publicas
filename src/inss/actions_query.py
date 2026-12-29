@@ -7,7 +7,6 @@ Every component fails independently; ``errors`` lists what is missing and ``comp
 import base64
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
-import json
 import re
 import tempfile
 from pathlib import Path
@@ -16,29 +15,21 @@ import requests
 
 from inss.medical import download_medical_report, list_medical_reports
 from inss.session import API, concession_letters, credit_windows, extract, session_benefits
+from inss.statement import CAPTCHA_MODES, fetch_statement, pdf_content, statement_url
 
 TIMEOUT = 30
 
 
 def _pdf(response):
-    """The PDF endpoints return raw PDF bytes or a JSON/string envelope with base64."""
-    raw = response.content
-    if raw[:5] == b"%PDF-":
-        return raw
-    try:
-        body = json.loads(raw)
-    except ValueError:
-        body = raw.decode("utf-8", "replace")
-    if isinstance(body, dict):
-        body = body.get("pdf") or body.get("arquivo") or body.get("conteudo")
-    if isinstance(body, str):
-        body = re.sub(r"^data:application/pdf;base64,", "", body.strip())
-        if body.startswith("JVBER"):
-            try:
-                return base64.b64decode(body)
-            except ValueError:
-                return None
-    return None
+    return pdf_content(response)
+
+
+def _statement_url(cpf, window, captcha_token="", captcha_mode="desafio"):
+    return statement_url(cpf, window, captcha_token, captcha_mode)
+
+
+def _statement(headers, cpf, window, captcha_token="", captcha_mode="desafio"):
+    return fetch_statement(headers, cpf, window, captcha_token, captcha_mode)
 
 
 def _document(kind, filename, content, **extra):
@@ -47,20 +38,14 @@ def _document(kind, filename, content, **extra):
             "base64": base64.b64encode(content).decode(), **extra}
 
 
-def _statement(headers, cpf, window):
-    first, last = window
-    result = {"window": f"{first}/{last}", "http_status": None}
-    try:
-        response = requests.get(f"{API}/hiscreServices/historicocreditosPdf/{cpf.lstrip('0')}/{first}/{last}",
-                                headers=headers, timeout=TIMEOUT, allow_redirects=False)
-        result["http_status"] = response.status_code
-        content = _pdf(response) if response.status_code == 200 else None
-        if content is None:
-            result["error"] = "documento_indisponivel" if response.status_code == 404 else "resposta_sem_pdf"
-        return result, content
-    except requests.RequestException:
-        result["error"] = "falha_de_rede"
-        return result, None
+def _captcha_options(options):
+    token = options.get("captcha_token") or ""
+    if not isinstance(token, str) or len(token) > 8192 or any(ord(char) < 33 for char in token):
+        raise ValueError("invalid captcha token")
+    mode = options.get("captcha_mode") or "desafio"
+    if mode not in CAPTCHA_MODES:
+        raise ValueError("invalid captcha mode")
+    return token, mode
 
 
 def _protocol(headers, number):
@@ -84,6 +69,7 @@ def _protocol(headers, number):
 
 def run(session, cpf, options):
     years = int(options.get("years", 5))
+    captcha_token, captcha_mode = _captcha_options(options)
     protocol = str(options.get("protocol") or "")
     auth = session.headers["Authorization"].removeprefix("Bearer ")
     mi = session.headers["miToken"]
@@ -100,7 +86,7 @@ def run(session, cpf, options):
             ThreadPoolExecutor(max_workers=5) as pool:
         folder = Path(temporary)
         history = pool.submit(extract, cpf, auth, mi, windows, session=session, include_userinfo=False)
-        statement = pool.submit(_statement, headers, cpf, windows[0])
+        statement = pool.submit(_statement, headers, cpf, windows[0], captcha_token, captcha_mode)
         letters = pool.submit(concession_letters, auth, mi, folder, session=session)
         medical = []
         if options.get("medical_reports"):

@@ -31,6 +31,7 @@ RECOVERABLE = CREDENTIAL_CODES | {
     "invalid_cpf_format", "password_missing_in_env", "solver_key_missing", "solver_provider_error",
     "browser_error", "captcha_challenge_missing", "captcha_not_accepted",
     "captcha_selection_not_confirmed", "login_page_unrecognized", "token_not_captured",
+    "callback_access_denied", "callback_rejected", "callback_temporarily_unavailable",
     "token_expired", "token_claims_unreadable", "token_wrong_audience", "identity_failed",
     "identity_mismatch", "dataprev_login_runtime_error", "fresh_http_session_required",
 }
@@ -51,7 +52,10 @@ def get_cadunico_documents(cpf: str, password: str = "", api_key: str = "",
     Cada documento volta em documents com file_path local (PDF em modo 600) e os
     metadados do próprio Dataprev, incluindo qr_code e validacao_pdf.
     Falha em um documento não derruba o outro: leia complete e errors.
-    O credenciamento frio leva cerca de 90 segundos por causa do hCaptcha.
+    O credenciamento frio leva cerca de 45 segundos por causa do hCaptcha. Uma falha
+    passageira do portal ou do captcha ganha uma segunda tentativa com sessão nova;
+    se as duas falharem, chame de novo mais tarde — o portal às vezes fica silencioso
+    por alguns minutos, e insistir em sequência herda a mesma condição.
     Códigos de credencial e de navegador voltam em error_code, sem exceção;
     identidade divergente (identity_mismatch) indica CPF diferente do titular.
     """
@@ -131,7 +135,8 @@ def _credenciamento(receipt: dict) -> dict:
     source = receipt.get("credenciamento") or {}
     return {key: source.get(key) for key in
             ("sso_reused", "consent_clicked", "identity_status", "browser_error_type",
-             "runtime_error_type", "failure_stage", "final_host")
+             "runtime_error_type", "failure_stage", "final_host", "callback_silence",
+             "callback_events")
             if source.get(key) is not None} | {"phase_ms": source.get("phase_ms")}
 
 

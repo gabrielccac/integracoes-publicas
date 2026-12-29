@@ -10,10 +10,11 @@ import os
 import re
 import sys
 import time
-from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from auth.browser_login import find_page as _find_page, log as log
+from auth.env import PROJECT_ROOT as PROJECT_ROOT, load_dotenv as _load_dotenv
 from captcha.browser import ManagedBrowser
 from captcha.hcaptcha import page_state, solve_round, vis_modal
 from inss.medical import download_medical_report, list_medical_reports
@@ -21,38 +22,15 @@ from inss.session import (LoginError, concession_letters, extract, goto_login, h
                           session_benefits, submit_cpf, submit_password, token_validity)
 
 faulthandler.enable()
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-if not (PROJECT_ROOT / "runner.py").exists():
-    PROJECT_ROOT = Path.cwd()
 PASSWORD_SELECTOR = 'input[type="password"]'
 
 
 def load_dotenv():
-    here = str(PROJECT_ROOT)
-    for p in (os.path.join(here, ".env"), os.path.join(os.getcwd(), ".env")):
-        if os.path.exists(p):
-            for line in open(p):
-                line = line.strip()
-                if line and "=" in line and not line.startswith("#"):
-                    k, v = line.split("=", 1)
-                    os.environ.setdefault(k.strip(), v.strip())
-
-
-def log(msg):
-    print(f"[{time.strftime('%H:%M:%S')}] {msg}", file=sys.stderr, flush=True)
+    _load_dotenv(PROJECT_ROOT)
 
 
 def find_page(b, substr="sso.acesso"):
-    for c in b.contexts:
-        for pg in c.pages:
-            try:
-                if substr in pg.url:
-                    if substr == "meu.inss" and "meu.inss.gov.br/" not in pg.url:
-                        continue
-                    return pg
-            except Exception:
-                continue
-    return None
+    return _find_page(b, "meu.inss.gov.br/" if substr == "meu.inss" else substr)
 
 
 def main():

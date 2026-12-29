@@ -4,7 +4,6 @@ The login drives Chrome through the raw CDP client unless told otherwise; the
 tests fake the Playwright surface, so they run on that engine and the CDP
 client gets its own tests against the Chromium Playwright installed.
 """
-import os
 
 import pytest
 

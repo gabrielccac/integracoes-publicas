@@ -24,5 +24,16 @@ jobs:
       - name: Instalar dependências
         run: uv sync --extra hosted
 
+      - name: Verificar lint
+        run: uv run --no-sync ruff check src tests
+
+      - name: Verificar tipos
+        run: uv run --no-sync basedpyright
+
+      - name: Verificar OpenAPI
+        run: |
+          git ls-files --error-unmatch openapi/hosted-openapi.json
+          uv run --no-sync python -m contracts.export_openapi && git diff --exit-code openapi/hosted-openapi.json
+
       - name: Rodar a suíte
         run: uv run --no-sync pytest -q

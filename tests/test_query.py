@@ -4,7 +4,6 @@ from datetime import date, datetime, timedelta
 import io
 import json
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 from threading import Barrier, Event, Lock
 from unittest.mock import Mock
 

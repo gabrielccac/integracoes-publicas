@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from urllib.parse import parse_qs, urlencode, urljoin, urlsplit, urlunsplit
 
 from .captcha import CaptchaProvider
-from .form import find_form
+from .form import Form, find_form, parse_forms
 from .page_diagnostics import classify_page, is_upstream_rejection_page
 
 AUTHZ = "https://sso.acesso.gov.br/authorize"
@@ -69,7 +69,7 @@ class GovBrAuth:
                  client_id="comprasnet.gov.br",
                  redirect_uri="https://www.comprasnet.gov.br/seguro/landing_sso.asp",
                  scope=DEFAULT_SCOPE, timeout=30, diagnostics=None, start_url=None,
-                 token_fragment_param=None):
+                 token_fragment_param=None, auto_authorize=False):
         self.s = session
         self.captcha = captcha
         self.start_url = start_url
@@ -83,6 +83,7 @@ class GovBrAuth:
         self.scope = scope
         self.timeout = timeout
         self.diagnostics = diagnostics
+        self.auto_authorize = auto_authorize
         self.authorization_id: str | None = None
         self.authorization_code: str | None = None
         self.page: LoginPage | None = None
@@ -305,6 +306,33 @@ class GovBrAuth:
         self._next_location = urljoin(self.page.url, loc)
         return self.page
 
+    @staticmethod
+    def _authorize_button(form: Form):
+        for button in form.buttons:
+            if (button.type == "submit" and button.name
+                    and " ".join(button.text.split()).casefold() == "autorizar"):
+                return button
+        return None
+
+    def _submit_consent(self, page) -> tuple[str, int] | None:
+        if not self.auto_authorize or urlsplit(page.url).netloc != urlsplit(SSO_ORIGIN).netloc:
+            return None
+        for form in parse_forms(page.html):
+            button = self._authorize_button(form)
+            if button is None:
+                continue
+            response = self._post_form(page, form, form.payload(**{button.name: button.value}))
+            if response.status_code in REDIRECTS:
+                location = response.headers.get("Location", "")
+                if not location:
+                    raise AuthError("redirect_missing")
+                if self.diagnostics is not None:
+                    self.diagnostics["oauth_consent_authorized"] = True
+                return urljoin(page.url, location), response.status_code
+            self._check_response(response)
+            raise AuthError("consent_not_accepted", http_status=response.status_code)
+        return None
+
     def finish(self, max_hops: int = 8):
         """Exige callback OAuth com code/state e HTTP 200 no portal configurado.
 
@@ -358,6 +386,11 @@ class GovBrAuth:
                     self.diagnostics['oauth_terminal'] = diagnostic
                 if diagnostic['kind'] == 'two_factor':
                     raise TwoFactorRequired(http_status=r.status_code)
+                consent = self._submit_consent(page) if diagnostic['kind'] == 'consent' else None
+                if consent is not None:
+                    hops.append((safe_url(consent[0]), consent[1]))
+                    loc = consent[0]
+                    continue
                 raise AuthError("login_not_completed")
             next_loc = r.headers.get("Location", "")
             if not next_loc:

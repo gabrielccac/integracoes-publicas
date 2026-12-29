@@ -17,8 +17,10 @@ hCaptcha) e `src/auth/` (SSO GOV.BR, handoff de senha, diagnóstico de página).
 [`inss-query` and the MCP](docs/inss-query.md) share the browser-to-HTTP login:
 Chrome handles bootstrap, CPF and captcha, then closes before password/API login.
 The default query requests one recent API year of payments and no PDFs. Select
-dates, omit payment history or request specific documents. Failed windows and
-documents are reported alongside successful results. The login-only
+dates, omit payment history or request specific documents. Use
+`--include-statement` (or MCP `include_statement=True`) to solve the HISCRE
+reCAPTCHA and save the official statement PDF. Failed windows and documents are
+reported alongside successful results. The login-only
 [`inss-login-http` command](docs/auth-http.md) remains available separately.
 
 ## Setup
@@ -139,6 +141,9 @@ OCR, which is not included. Parsing uses local Poppler, with no model call.
 both session tokens, plus the shortest remaining lifetime. It contains no raw
 tokens. This is a snapshot of JWT claims, not a guarantee of future validity:
 revocation can happen earlier. No session token is retained for reuse.
+The claims inside `access_token` and `miToken` (GOV.BR level/scopes, person,
+profile, benefits and requests) are documented in
+[docs/token-claims.md](docs/token-claims.md).
 
 The tool returns the source payment status, paid flag, bank-return flag,
 payment date, validity dates, and amount. These fields should not be treated
@@ -152,7 +157,7 @@ you accept. Set the client's tool timeout to at least five minutes.
 ```bash
 docker build -t captcha-inss:local .
 python3 docker_run.py --cpf YOUR_CPF --out runs/customer \
-  --model meta/muse-spark-1.3-contributor --reasoning-effort minimal
+  --model meta/muse-ember-1.1 --reasoning-effort minimal
 ```
 
 To validate Comprasnet inside the same image:
@@ -220,13 +225,20 @@ achado, com data, confiança da evidência e o número que o apoia, mais o bench
 automação. Achados de ambiente entram lá mesmo quando são só pista, porque saber que
 "falhou no Azure e passou na AWS" evita uma tarde de depuração no lugar errado.
 
-## API e MCP remoto
+## API de login hospedada
 
-O serviço `inss-hosted` separa credenciamento enfileirado, sessão e consultas HTTP.
-REST e MCP Streamable HTTP compartilham sessões criptografadas, renovação SSO e
-um catálogo de endpoints permitidos. Veja o [contrato e a implantação](docs/hosted-api.md)
-e os arquivos em `deploy/`. A imagem fixa o Chrome e as fontes validados; não usa
-o Selenium/Chromium de outros serviços do host.
+O serviço `inss-hosted` faz apenas o login no browser e devolve o `oauth_code`
+emitido pelo INSS; ele não troca o code, não mantém sessão INSS, não valida sessão
+e não faz requisições de dados. O consumidor (client side ou outro serviço) troca
+o `oauth_code` diretamente no endpoint de token do INSS, obtém `access_token` e
+`miToken` e consulta os endpoints oficiais. O helper `inss.api_client` cobre a
+troca do code e requests permitidos com limites de resposta e redação de tokens;
+o catálogo de endpoints e os códigos de ausência estão em
+[docs/hosted-api.md](docs/hosted-api.md).
+O MCP remoto foi removido dessa API; o MCP local `inss-mcp` continua disponível
+para consultas locais. Veja o [contrato e a implantação](docs/hosted-api.md) e os
+arquivos em `deploy/`. A imagem fixa o Chrome e as fontes validados; não usa o
+Selenium/Chromium de outros serviços do host.
 
 ## Perfis do Meu INSS
 
@@ -236,13 +248,13 @@ O login, os detectores de seleção e as consultas compartilham o código em
 - **Chrome/CDP** usa o perfil do CLI e do serviço hospedado. O modo de interação
   rápida usa o detector visual, com as correções da grade e da espera por
   estabilidade.
-- **WebKit** usa a imagem fixada em `deploy/actions/query_run.py`. O workflow
-  de autenticação carrega o código do commit executado e verifica
-  as seleções por `aria-pressed` dentro do iframe. Um retry por imagem é permitido
-  apenas quando a seleção continua desmarcada no mesmo desafio.
+- **WebKit** usa a imagem fixada em `deploy/actions/query_run.py`, que mantém a
+  guarda de egress e verifica as seleções por `aria-pressed` dentro do iframe.
+  Um retry por imagem é permitido apenas quando a seleção continua desmarcada
+  no mesmo desafio.
 
-O workflow do Actions entrega a credencial da API em um resultado criptografado.
-O consumidor decide os endpoints e regras de negócio. Veja o
-[contrato de autenticação](docs/actions-auth.md). Uma recusa explícita
-de credencial ou exigência de 2FA é registrada como `client_action_required`,
-com o código original. Um erro técnico faz o job falhar.
+Os workflows do Actions que autenticavam e entregavam a credencial da API foram
+removidos: o Meu INSS roda no serviço hospedado (seção anterior) e o CadÚnico
+não executa em runner porque o portal bloqueia a faixa de rede do Actions
+([docs/egress-blocking.md](docs/egress-blocking.md)). O contrato do runner
+antigo permanece documentado em [docs/actions-auth.md](docs/actions-auth.md).

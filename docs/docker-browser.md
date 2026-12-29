@@ -138,7 +138,7 @@ credentials. Then, from the repository root:
 ```bash
 docker build -t captcha-inss:local .
 python3 docker_run.py --cpf YOUR_CPF --out runs/docker-validation \
-  --model meta/muse-spark-1.3-contributor --reasoning-effort minimal
+  --model meta/muse-ember-1.1 --reasoning-effort minimal
 ```
 
 Host Chrome, Xvfb, and fonts are unnecessary. The host launcher uses Python's

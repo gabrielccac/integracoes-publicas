@@ -15,6 +15,7 @@ from auth.govbr import AuthError
 from .http_login import load_env_file, login
 from .medical import download_medical_report, list_medical_reports
 from .session import concession_letters, credit_windows, extract, session_benefits, token_validity
+from .statement import download_statement
 
 
 def query_windows(years=1, start_date="", end_date="", *, today=None):
@@ -52,8 +53,9 @@ def validate_benefit_numbers(numbers):
 
 
 def query(cpf, password, api_key, output_dir, *, years=1, start_date="", end_date="",
-          include_payments=True, include_letters=False, letter_benefit_numbers=None,
-          medical_report_nb="", fast_interactions=False, batch_captcha=False, receipt=None):
+          include_payments=True, include_letters=False, include_statement=False,
+          letter_benefit_numbers=None, medical_report_nb="", fast_interactions=False,
+          batch_captcha=False, receipt=None):
     windows = query_windows(years, start_date, end_date)
     selected = validate_benefit_numbers([] if letter_benefit_numbers is None else letter_benefit_numbers)
     if medical_report_nb:
@@ -67,6 +69,7 @@ def query(cpf, password, api_key, output_dir, *, years=1, start_date="", end_dat
         extracting = time.monotonic()
         auth = session.headers["Authorization"].removeprefix("Bearer ")
         mi = session.headers["miToken"]
+        statement_headers = dict(session.headers)
         component_ms = {}
 
         def measured(name, action, *args, **kwargs):
@@ -78,18 +81,21 @@ def query(cpf, password, api_key, output_dir, *, years=1, start_date="", end_dat
 
         # Coordinators wait on the shared request pool; they never occupy its slots.
         # Only the selected medical request uses session.get; other jobs copy headers.
-        with ThreadPoolExecutor(max_workers=5) as requests_pool, ThreadPoolExecutor(max_workers=2) as groups:
+        with ThreadPoolExecutor(max_workers=5) as requests_pool, ThreadPoolExecutor(max_workers=3) as groups:
             payment_job = groups.submit(measured, "payments_ms", extract, cpf, auth, mi,
                 windows if include_payments else [], session=session, include_userinfo=False,
                 executor=requests_pool)
             letter_job = (groups.submit(measured, "letters_ms", concession_letters, auth, mi,
                 output_dir, benefit_numbers=selected if selected else None, session=session,
                 executor=requests_pool) if include_letters or selected else None)
+            statement_job = (groups.submit(measured, "statement_ms", download_statement,
+                statement_headers, cpf, windows[0], output_dir, api_key) if include_statement else None)
             report_job = (requests_pool.submit(measured, "medical_report_ms", download_medical_report,
                 auth, mi, medical_report_nb, output_dir, session=session) if medical_report_nb else None)
             data = payment_job.result()
             data.update(userinfo_status=receipt["authenticated_endpoint_http_status"],
                         payments_requested=include_payments, letters_requested=bool(include_letters or selected),
+                        statement_requested=include_statement, statement=None,
                         concession_letters=[], benefits=[], medical_reports=[], errors=[])
             if letter_job is not None:
                 try:
@@ -109,6 +115,16 @@ def query(cpf, password, api_key, output_dir, *, years=1, start_date="", end_dat
                         "file": None, "error": "Benefit not listed for medical reports in this session"}
                 if data["medical_report"].get("error"):
                     data["errors"].append({"component": "medical_report", "code": "document_unavailable"})
+            if statement_job is not None:
+                try:
+                    statement_result = statement_job.result()
+                except Exception:
+                    statement_result = {"window": f"{windows[0][0]}/{windows[0][1]}",
+                                        "http_status": None, "file": None,
+                                        "error": "statement_runtime_error"}
+                data["statement"] = statement_result
+                if statement_result.get("error"):
+                    data["errors"].append({"component": "statement", "code": statement_result["error"]})
         for window in data["windows"]:
             if window.get("error"):
                 data["errors"].append({"component": "payments", "window": window["window"],
@@ -149,6 +165,7 @@ def main():
     parser.add_argument("--end-date", default="")
     parser.add_argument("--skip-payments", action="store_true")
     parser.add_argument("--include-letters", action="store_true")
+    parser.add_argument("--include-statement", action="store_true")
     parser.add_argument("--letter-nb", action="append", default=[])
     parser.add_argument("--medical-report-nb", default="")
     parser.add_argument("--fast-interactions", action="store_true")
@@ -179,6 +196,7 @@ def main():
         data = query(cpf, password, values.get("OPENROUTER_API_KEY", ""), args.out,
             years=args.years, start_date=args.start_date, end_date=args.end_date,
             include_payments=not args.skip_payments, include_letters=args.include_letters,
+            include_statement=args.include_statement,
             letter_benefit_numbers=args.letter_nb, medical_report_nb=args.medical_report_nb,
             fast_interactions=args.fast_interactions, batch_captcha=args.batch_captcha, receipt=receipt)
         path = args.out / "query.json"

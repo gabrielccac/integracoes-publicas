@@ -429,10 +429,11 @@ class Request:
 class Response:
     """Playwright ``Response`` counterpart; ``body()`` reads over CDP."""
 
-    def __init__(self, page, request, request_id, status, headers, url):
+    def __init__(self, page, request, request_id, status, headers, url, session=None):
         self._page = page
         self.request = request
         self._request_id = request_id
+        self._session = session
         self.status = status
         self.url = url
         self._headers = {str(k).lower(): str(v) for k, v in (headers or {}).items()}
@@ -456,7 +457,8 @@ class Response:
         while True:
             try:
                 result = self._page._send(
-                    "Network.getResponseBody", {"requestId": self._request_id}
+                    "Network.getResponseBody", {"requestId": self._request_id},
+                    session=self._session,
                 )
             except Error as error:
                 last = error
@@ -1536,7 +1538,7 @@ class Page:
         frame_id = info.get("targetId")
         with self._state_lock:
             self._sessions[child] = frame_id
-        for method in ("Runtime.enable", "Page.enable"):
+        for method in ("Runtime.enable", "Page.enable", "Network.enable"):
             try:
                 self._send(method, {}, session=child)
             except Error:
@@ -1636,8 +1638,11 @@ class Page:
                 if owner == session_id:
                     del self._contexts[frame_id]
 
+    def _network_session(self, session_id):
+        return session_id == self._session or self._is_child_session(session_id)
+
     def _on_request(self, params, session_id):
-        if session_id != self._session:
+        if not self._network_session(session_id):
             return
         payload = params.get("request") or {}
         request = Request(
@@ -1648,16 +1653,17 @@ class Page:
             params.get("type"),
             (params.get("frame") or {}).get("url"),
         )
+        key = (session_id, params.get("requestId"))
         if len(self._requests) >= 2048:
             self._requests.pop(next(iter(self._requests)))
-        self._requests[params.get("requestId")] = request
+        self._requests[key] = request
         self._emit("request", request)
 
     def _on_response(self, params, session_id):
-        if session_id != self._session:
+        if not self._network_session(session_id):
             return
         payload = params.get("response") or {}
-        request = self._requests.get(params.get("requestId"))
+        request = self._requests.get((session_id, params.get("requestId")))
         if request is None:
             request = Request(payload.get("url", ""), "GET", {}, None, params.get("type"))
         response = Response(
@@ -1667,6 +1673,7 @@ class Page:
             payload.get("status"),
             payload.get("headers"),
             payload.get("url", "") or request.url,
+            session=session_id,
         )
         self._emit("response", response)
 

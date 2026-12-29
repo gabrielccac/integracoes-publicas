@@ -41,7 +41,7 @@ It runs as a non-root user, without exposed CDP ports, with a read-only root
 filesystem and a temporary in-memory profile/images directory. Xvfb provides the
 display inside Docker; no Chrome window appears on Windows. Credentials are not
 passed as command arguments or Docker environment variables. The validated solver
-model is `meta/muse-spark-1.3-contributor`, reasoning effort `minimal`.
+model is `meta/muse-ember-1.1`, reasoning effort `minimal`.
 
 `runs/auth-http/receipt.json` contains success, error code, HTTP statuses, POST
 counts, browser version and phase/round timings. It excludes CPF, password, key,
