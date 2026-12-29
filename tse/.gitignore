@@ -1,0 +1,79 @@
+node_modules/
+.venv/
+__pycache__/
+.env
+certidoes/
+*.har
+*.pdf
+eleitor.json
+
+# --- Regras adicionadas (CAPT-6) ---
+# Segredos e credenciais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+secrets/
+credentials*.json
+*token*.json
+*.token
+tokens/
+cookies/
+*cookies*.json
+*.cookies
+auth-*.json
+storage-state*.json
+storageState*.json
+# Perfis e caches de navegador
+user-data*/
+*-profile/
+profile*/
+chrome-profile/
+browser-profile/
+playwright-browsers/
+cloakbrowser-cache/
+.cache/
+# Dados pessoais de eleitores
+certidoes/
+eleitor*.json
+voter*.json
+eleitores/
+downloaded_files/
+*.pdf
+# Logs, capturas, HARs, diagnosticos e resultados
+*.log
+logs/
+*.har
+diag/
+diagnostics/
+tse-diag/
+capture/
+captures/
+screenshots/
+results.jsonl
+*.results.jsonl
+*.jsonl
+output/
+out/
+# Imagens capturadas
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.bmp
+# Dependencias, build e caches
+node_modules/
+dist/
+build/
+coverage/
+.venv/
+__pycache__/
+*.pyc
+# Scripts temporarios e metadados locais
+*.tmp.*
+.capy-managed.json

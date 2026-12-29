@@ -1,0 +1,26 @@
+{
+  "name": "tse-certidao-mcp",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "issue": "node src/cli.js",
+    "test": "node --test",
+    "test:e2e": "node validation/certificate-e2e.mjs",
+    "test:browser": "node --test --test-concurrency=1 validation/challenge-browser.mjs validation/grid-browser.mjs validation/transition-browser.mjs validation/actions-browser.mjs validation/geometry-browser.mjs validation/rejection-browser.mjs validation/scene-browser.mjs",
+    "logs:report": "node src/log-report.js",
+    "capture": "node scripts/capture.mjs",
+    "bench": "node scripts/bench.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@toon-format/toon": "4.4.0",
+    "playwright": "1.65.1",
+    "sharp": "0.35.5",
+    "zod": "4.6.7"
+  }
+}
