@@ -117,6 +117,8 @@ days. Only the queries listed below are accepted.
 | `GET /laudomedicoservices/pdf/{nb}` | PDF | NB in session and in the laudo species list (31, 32, 36, 87, 88, 91, 92, 94, 95, 96). |
 | `GET /crerServices/declaracaoCrerPdf/{nb}` | PDF | NB in session; CRER is the medical-pericia decision notice. |
 | `GET /declaracaoAtividadeServices/declaracaoAtividadePdf/{cpf}` | PDF | CPF filled from session. |
+| `GET /declaracaoBeneficioServices/declaracaoBeneficioPdf/{cpf}` | PDF | Declaração de Benefício (Consta/Nada Consta); CPF filled from session. |
+| `GET /avaliacaosocialservices/{nb}` | PDF | NB in session; absent when no social assessment was issued. |
 | `GET /extratocnisservices/v2/extrato/{nit}` | JSON | NIT from `miToken.pessoa.nitPrevalente`, falling back to CPF. |
 | `GET /extratocnisservices/v2/vinculosPdf/{nit}` | PDF | Same NIT rule. |
 | `GET /extratocnisservices/v2/remuneracoesPdf/{nit}` | PDF | Same NIT rule. |
@@ -126,6 +128,10 @@ days. Only the queries listed below are accepted.
 | `GET /SagService/tarefa` | JSON | ARQ host; lists the session's administrative tasks/protocols with status, step and dates. |
 | `GET /SagService/tarefa/{protocolo}` | JSON | Detail of one task/PAP: status, dates, `comentarios`, interested parties and `anexosTarefas` metadata; protocol must be in the list; `nome` is filled from the session. |
 | `GET /consolidadorservices/pap/{protocolo}` | PDF | Protocol must be in the task list; upstream body is raw base64 and the client decodes it. |
+| `GET /consolidadorservices/laudo-pericia/{protocolo}` | PDF | Protocol must be in the task list; HTTP 204 is mapped to an unavailable document. |
+| `GET /consolidadorservices/comprovante-interessado/{protocolo}` | PDF | Protocol must be in the task list. |
+| `GET /PericiaService/agendamento/v2` | JSON | CPF filled from session; optional query `protocoloInss=<digits>`. |
+| `GET /PericiaService/agendamento/v2/{agendamento}/comprovante` | PDF | Agendamento id must belong to the session's agendamento list; CPF filled from session. |
 | `api_client.benefits(credentials)` | Python list | Session benefits extracted from `miToken.nbsJson`; no extra request. |
 
 ### Response shapes and unavailable documents
@@ -133,6 +139,7 @@ days. Only the queries listed below are accepted.
 `fetch` returns a dictionary with `upstream_status` and `content_type`
 (`json` or `pdf`). A successful PDF has `body` (decoded PDF bytes); a successful
 JSON response has `data` with token fields and supplied tokens redacted. PDF
+responses are capped at 8 MB, except PAP processes, which may reach 32 MB. PDF
 endpoints often send `Content-Type: application/json` even when the body starts
 with `%PDF-`; do not use the header alone to detect a PDF.
 
@@ -145,6 +152,9 @@ returns them instead of raising:
 | Laudo médico | HTTP 404 text `O Laudo Médico não foi encontrado para esse benefício` | `documento_indisponivel` | `laudo_nao_encontrado` |
 | CRER | HTTP 200 JSON `{httpCode: 404, result: "Até o presente momento este benefício não possui Comunicado de Decisão de Perícia Médica"}` | `documento_indisponivel` | `crer_sem_decisao_pericia_medica` |
 | Declaração de atividade | HTTP 200 JSON `{httpCode: 404, result: "... Não foram encontrados períodos de atividades ..."}` | `documento_indisponivel` | `declaracao_sem_periodos_atividade` |
+| Declaração de Benefício | HTTP 404 JSON ou erro sem PDF reconhecida | `documento_indisponivel` | `declaracao_beneficio_indisponivel` |
+| Avaliação social | HTTP 404 JSON `{msg: "Documento não emitido."}` | `documento_indisponivel` | `avaliacao_social_indisponivel` |
+| Laudo de perícia | HTTP 204 sem corpo | `documento_indisponivel` | `laudo_pericia_indisponivel` |
 | HISCRE PDF com reCAPTCHA | HTTP 200 JSON `{mensagem: "Confirme que você não é um robô."}` | `captcha_required` | `hiscre_captcha` |
 | HISCRE PDF sem documento | HTTP 200 JSON `{mensagem: ...}` | `documento_indisponivel` | `hiscre_sem_documento` |
 | CNIS PDF / PAP JSON de erro | JSON de erro ou resposta sem PDF reconhecida | `documento_indisponivel` | `cnis_documento_indisponivel` / `pap_documento_indisponivel` |
