@@ -11,10 +11,10 @@ Use Node.js 22 or later and install dependencies with `npm ci`. The default brow
 Start the MCP server with `npm start`, or pass a private JSON file to the CLI with `npm run issue -- path/to/voter.json`. Both accept the same payload:
 
 ```json
-{"cpf":"00000000000","fullName":"Example Voter","dateOfBirth":"1990-01-01","motherName":"Example Parent"}
+{"cpf":"00000000000","fullName":"Example Voter","dateOfBirth":"1990-01-01","motherName":"Example Parent","fatherName":"Example Parent"}
 ```
 
-The CPF is an 11-digit string. The birth date must be a valid ISO calendar date. Provide at least one of `motherName` and `fatherName`. The values above are fictitious.
+The CPF is an 11-digit string. The birth date must be a valid ISO calendar date. Both `motherName` and `fatherName` are required: the TSE only issues the certificate at the PRATA authentication level, and a payload missing either parent authenticates at ALUMINIO and the certificate request is rejected with HTTP 403. Input is validated before the browser opens, so incomplete filiation fails fast without spending a CAPTCHA or model call. The values above are fictitious.
 
 | MCP tool | Input | Output |
 | --- | --- | --- |

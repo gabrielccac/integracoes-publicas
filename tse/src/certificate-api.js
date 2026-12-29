@@ -6,9 +6,9 @@ export const voterSchema = z.object({
   cpf: z.string().regex(/^\d{11}$/),
   fullName: z.string().trim().min(1).max(200),
   dateOfBirth: z.iso.date(),
-  motherName: z.string().trim().max(200).optional(),
-  fatherName: z.string().trim().max(200).optional()
-}).strict().refine(voter => voter.motherName || voter.fatherName, 'Provide at least one parent name.');
+  motherName: z.string().trim().min(1, 'Provide the mother name.').max(200),
+  fatherName: z.string().trim().min(1, 'Provide the father name.').max(200)
+}).strict();
 
 function toProviderInput(input) {
   const voter = voterSchema.parse(input);

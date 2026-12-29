@@ -28,7 +28,7 @@ test('outbound document transport reads a local PDF and never saves a rejected r
       const path = new URL(url).pathname;
       return fetch(origin + (path.endsWith('/oauth/token') ? '/auth' : '/document'), init);
     }};
-    const voter = { cpf: '00000000000', nome: 'Example', dataNascimento: '1990-01-01', nomeMae: 'Example Parent', tokenCaptcha: 'synthetic' };
+    const voter = { cpf: '00000000000', nome: 'Example', dataNascimento: '1990-01-01', nomeMae: 'Example Parent', nomePai: 'Example Parent', tokenCaptcha: 'synthetic' };
     const result = await emitirCertidao(voter, options);
     assert.deepEqual(await readFile(result.arquivo), bytes);
     assert.equal(result.bytes, bytes.length);

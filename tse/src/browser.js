@@ -157,10 +157,8 @@ export class CertificateBrowserClient {
       await nome.fill(eleitor.nome);
       await page.getByPlaceholder('Número do título eleitoral ou CPF', { exact: true }).fill(eleitor.cpf);
       await page.locator('#dataNascimento').fill(eleitor.dataNascimento.split('-').reverse().join('/'));
-      if (!eleitor.nomePai) await page.locator('select').selectOption({ label: 'APENAS NOME DE MÃE' });
-      if (!eleitor.nomeMae) await page.locator('select').selectOption({ label: 'APENAS NOME DE PAI' });
-      if (eleitor.nomeMae) await page.locator('#nomeMae').fill(eleitor.nomeMae);
-      if (eleitor.nomePai) await page.locator('#nomePai').fill(eleitor.nomePai);
+      await page.locator('#nomeMae').fill(eleitor.nomeMae);
+      await page.locator('#nomePai').fill(eleitor.nomePai);
       let certificateResponse;
       if (this.emissionMode === 'browser' && !this.captureOnly) {
         certificateResponse = page.waitForResponse(response => response.url() === certUrl && response.request().method() === 'POST', { timeout: this.timeout });

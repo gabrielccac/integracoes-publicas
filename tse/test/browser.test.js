@@ -163,12 +163,11 @@ test('desafio visível suspende emissão até autenticação; cancelamento fecha
   assert.equal(f.events.some(event => event.post), false);
 });
 
-test('filiação única seleciona a opção correspondente no formulário', async () => {
-  for (const [field, option] of [['nomePai', 'APENAS NOME DE MÃE'], ['nomeMae', 'APENAS NOME DE PAI']]) {
+test('filiação incompleta é recusada antes de abrir o navegador', async () => {
+  for (const field of ['nomeMae', 'nomePai']) {
     const f = fixture({ pending: true });
-    const state = await f.client.start({ ...eleitor, [field]: '' });
-    assert.ok(f.events.some(event => event.selection === option));
-    await f.client.cancel(state.sessao);
+    await assert.rejects(f.client.start({ ...eleitor, [field]: '' }), /Informe o nome completo/);
+    assert.equal(f.events.length, 0);
   }
 });
 
