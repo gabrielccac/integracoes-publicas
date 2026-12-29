@@ -3,24 +3,46 @@
 Credenciamento no gov.br pelo gateway do CadÚnico e download dos PDFs do cadastro.
 Este é o fluxo do módulo `dataprev`; o INSS tem o seu em [inss-query.md](inss-query.md).
 
+## Portal e API atuais
+
+O portal antigo `cadunico.dataprev.gov.br` foi aposentado (avisa o novo endereço); o
+fluxo atual usa `https://cadunicocidadao.dataprev.gov.br/`, configurado por
+`/config.json`:
+
+- `GATEWAY_BASE_URL=https://cadunicocidadao.dataprev.gov.br/api` e
+  `API_BASE_PATH=/transacional-api/v1`;
+- cliente OAuth2 `meucadunico-web-govbr`, PKCE S256, escopo
+  `openid email profile govbr_confiabilidades`;
+- autorização `/api/oauth2/authorize`, troca do code `POST /api/oauth2/token`
+  (`grant_type=authorization_code`, `code`, `redirect_uri`, `client_id`,
+  `code_verifier`), `/api/userinfo` e logout `/api/connect/logout`.
+
+A API final é `https://cadunicocidadao.dataprev.gov.br/api/transacional-api/v1`, com
+`Authorization: Bearer <accessToken>`, `Accept: application/json` e
+`CnasVersao: 1.36.02` (o frontend usa 1.36.00 como padrão e 1.36.02 nos PDFs).
+
 ## O que ele entrega
 
 | documento | endpoint | conteúdo |
 |---|---|---|
-| `comprovante` | `/pdf/{numero_familiar}/comprovante-cadastro/{identificador}/{cpf}` | PDF, QR code, folha de validação e metadados (chave de segurança, URL de validação, emissão, município/UF, renda, integrantes) |
-| `consulta completa` | `/pdf/{cpf}/{numero_familiar}/exportar-consulta-completa` | exportação do formulário completo; não existe para todo cadastro e volta `document_unavailable` |
+| `comprovante` | `GET /pdf/{numero_familiar}/comprovante-cadastro/{identificador}/{cpf}?representanteLegal=false|true` (header `CnasVersao: 1.36.02`) | JSON com `base64PDF`, `base64QRCode`, `tamanhoDoArquivo`, `familiaCadastrada`, `integrantes`, `validacaoComprovante` e metadados (chave de segurança, URL de validação, emissão, município/UF, renda) |
+| `consulta completa` | `GET /pdf/{cpf}/{numero_familiar}/exportar-consulta-completa` (header `cnasversao: 1.36.02`) | JSON `{base64PDF, familiaCadastrada, tamanhoDoArquivo}`; não existe para todo cadastro e pode voltar 404/`document_unavailable` |
 
-Quem gera o PDF é o servidor do Dataprev. O módulo autentica, pede, verifica (o corpo
-precisa começar com `%PDF-` e o tamanho precisa bater com o `tamanhoDoArquivo`
-declarado) e grava em modo 600.
+Antes dos PDFs, `GET /pessoa/{cpf}/tipos-perfil` devolve a lista de perfis; cada item traz
+`identificador`, `numeroFamiliar`, `cpf` (pode vir sem o zero à esquerda; normalizar
+para 11 dígitos), `tipoPerfil` `{codigo,nome}` (1=Responsável Familiar, 2=Representante
+Legal, 3=Integrante) e dados da família. O módulo decodifica o base64, exige assinatura
+`%PDF-` e tamanho igual ao `tamanhoDoArquivo` declarado, e grava em modo 600.
 
 ## Como o token aparece
 
-O CadÚnico é cliente OAuth2 de servidor: `state`, `nonce` e PKCE nascem na aplicação e
-a troca do `code` acontece no gateway. **O navegador não faz nenhuma chamada de API** —
-o token chega no fragmento da URL que o redirect entrega, e a espera lê esse fragmento
-e o `localStorage`. Medido em execução real: quando o fluxo falha em silêncio, o
-documento carrega em `/`, o redirect acontece e o fragmento vem sem parâmetro nenhum.
+O fluxo novo acontece no navegador do portal: a home tem o botão **Entrar**, que inicia
+o OAuth2 via `/api/oauth2/authorize`. Depois de CPF, hCaptcha e senha no SSO gov.br,
+pode aparecer a tela de consentimento **Autorizar** em `sso.acesso.gov.br/authorize`; o
+login precisa esperar e clicar nela. O SPA troca o `code` em `/api/oauth2/token` e
+guarda `sessionStorage['auth-data'] = {accessToken, idToken, userCredentials}`. A API
+usa o `accessToken`; o claim `aud` é `meucadunico-web-govbr` e o `sub` é o CPF.
+O token não vai para disco nem para o recibo.
 
 ## Módulos
 
@@ -112,9 +134,13 @@ com caminho local. Senha chega por entrada padrão, nunca como argumento de proc
 
 ## Limites conhecidos
 
-- O portal às vezes termina o callback sem cunhar token (~26% por tentativa). Não há
-  requisição com corpo vazio nem erro visível; a causa está no servidor.
-- O Chrome pode não subir em máquina muito carregada (`dataprev_login_runtime_error`);
-  é passageiro e o retry cobre.
-- `hCaptcha` exige duas rodadas em quase toda execução; não há como adiantar a segunda,
-  porque o desafio é gerado só depois do veredito da primeira.
+- O hCaptcha pode falhar na confirmação da seleção ou não ser aceito
+  (`captcha_not_accepted`); o fluxo repete uma vez com sessão nova.
+- A tela de consentimento do gov.br pode aparecer atrasada depois do password; o login
+  agora aguarda e clica em **Autorizar**.
+- O portal pode demorar a carregar ou o Chrome falhar em máquina carregada
+  (`browser_error`, `dataprev_login_runtime_error`); é passageiro e o retry cobre.
+- `consulta completa` pode não existir para todo cadastro (404 →
+  `document_unavailable`) e `familiaCadastrada=false` pode aparecer mesmo com PDF.
+- O portal antigo `cadunico.dataprev.gov.br` não é mais compatível: ele responde com
+  aviso de migração/versão nova; use sempre `cadunicocidadao.dataprev.gov.br`.
