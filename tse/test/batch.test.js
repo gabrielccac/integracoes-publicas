@@ -7,7 +7,7 @@ test('volume aceita dez tentativas e exige pausa mínima sem permitir combinaç�
   assert.equal(config.repeat, 10);
   assert.equal(config.cooldownMs, 30000);
   assert.equal(config.headless, true);
-  for (const args of [['--repeat', '11'], ['--repeat', '0'], ['--cooldown-ms', '0'], ['--cooldown-ms', '29999'], ['--cooldown-ms', '600001'], ['--repeat', '1.5'], ['--launch-mode', 'seleniumbase-cdp', '--headless']]) assert.throws(() => parseArgs(args), /invalid_arguments/);
+  for (const args of [['--repeat', '11'], ['--repeat', '0'], ['--cooldown-ms', '0'], ['--cooldown-ms', '29999'], ['--cooldown-ms', '600001'], ['--repeat', '1.5'], ['--launch-mode', 'cdp', '--headless']]) assert.throws(() => parseArgs(args), /invalid_arguments/);
 });
 
 test('volume executa sequencialmente, preserva falhas e aplica pausa entre tentativas', async () => {

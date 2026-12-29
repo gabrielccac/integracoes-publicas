@@ -26,7 +26,7 @@ test('envia uma única imagem PNG e instrução, com modelo padrão e Bearer só
       assert.equal(request.body.includes(apiKey), false);
       assert.equal(url.includes(apiKey), false);
       const body = JSON.parse(request.body);
-      assert.equal(body.model, 'meta/muse-spark-1.3-contributor');
+      assert.equal(body.model, 'meta/muse-ember-1.1');
       assert.equal(body.max_tokens, 2000);
       assert.deepEqual(body.reasoning, { effort: 'minimal' });
       assert.equal(body.response_format, undefined);

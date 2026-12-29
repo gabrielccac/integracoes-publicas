@@ -103,23 +103,14 @@ export async function solveBrowserChallenge(page, {
         await page.waitForTimeout(150);
         continue;
       }
-      // networkidle num iframe de desafio quase nunca acontece: esperar por ele
-      // custava até 10 s por rodada antes de capturar.
-      await frame.waitForLoadState?.('domcontentloaded', { timeout: 2000 }).catch(() => {});
-      // A instrução está no DOM e o modelo a lê de dentro da imagem. Transcription
-      // it gives the decision stage the count and the gesture in plain text, which
-      // is exactly where the model was abstaining.
-      // Sem timeout próprio, locator.textContent espera o timeout padrão da
-      // página (30 s) quando o container muda entre rodadas e o fluxo fica
-      // parado sem clicar. evaluate lê o que existe agora e devolve na hora.
-      const instructionText = await Promise.resolve()
-        .then(() => (typeof frame.evaluate === 'function'
-          ? frame.evaluate(() => {
-            const container = document.querySelector('.challenge-container');
-            return (container?.innerText || document.body?.innerText || '').slice(0, 400);
-          })
-          : ''))
-        .catch(() => '');
+      // O iframe do hCaptcha precisa terminar de carregar o desafio antes da
+      // captura; a v0.2 que autenticava usava networkidle aqui.
+      await frame.waitForLoadState?.('networkidle', { timeout: 10000 }).catch(() => {});
+      // O modelo lê a instrução da própria imagem. Não executar script no iframe
+      // do hCaptcha (frame.evaluate) para transcrever o DOM: essa leitura
+      // invalida o token do provedor e o TSE responde 401 "Invalid captcha",
+      // mesmo com o desafio aprovado.
+      const instructionText = '';
       if (gridOnly && format !== 'grade3x3') {
         operation = 'refresh';
         telemetry?.event('captcha.unsupported', { phase: 'captcha', format, attempt: challengeRefreshes + 1, model_calls: modelCalls });
@@ -372,25 +363,10 @@ export async function solveBrowserChallenge(page, {
         else await record('post_click', { round: rounds, format, clicks: clicked, ...(selectedStates?.length === 9 ? { selected_states: selectedStates } : {}) }, { after: selectedImage });
       }
       if (signal?.aborted) return { status: 'interrompido', rodadas: modelCalls };
-      // O iframe do hCaptcha traz um .error-text no DOM desde o início. Testar
-      // presença (e até visibilidade, que o widget deixa passar) declarava erro
-      // 29 ms depois do clique, antes de qualquer veredito do provedor: cada
-      // rodada era abandonada sem esperar, o token era enviado sem validação e
-      // o TSE respondia 401. Só conta erro que apareceu depois do clique.
-      const errorText = () => Promise.resolve()
-        .then(() => frame.evaluate(() => {
-          const node = document.querySelector('.error-text');
-          if (!node) return '';
-          const visible = typeof node.checkVisibility === 'function'
-            ? node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-            : Boolean(node.getClientRects().length);
-          return visible ? (node.textContent || '').trim() : '';
-        }))
-        .catch(() => '');
-      const errorBefore = await errorText();
       // O veredito do provedor chega em 0,3 a 5 s, quando chega; quando o desafio
       // já foi trocado ele não chega nunca. Esperar 15 s custava ~10 s mortos por
-      // rodada.
+      // rodada. A verificação usa só eventos de rede (waitForResponse); qualquer
+      // frame.evaluate no iframe do hCaptcha invalida o token (401 no TSE).
       const verdictMs = Number(process.env.TSE_VERDICT_MS ?? 5000);
       const verification = page.waitForResponse?.(response => {
         try { const url = new URL(response.url()); return url.hostname.endsWith('.hcaptcha.com') && url.pathname.includes('/checkcaptcha/'); } catch { return false; }
@@ -402,27 +378,11 @@ export async function solveBrowserChallenge(page, {
       if (verification) {
         let abortVerification;
         try {
-          // Esperar o veredito do provedor só vale enquanto não há sinal na tela.
-          // Quando a resposta é recusada, o widget mostra o aviso e reabre outro
-          // desafio em ~1 s; ficar preso nos 15 s do veredito atrasava a captura
-          // da rodada seguinte, que é justamente o que precisa começar rápido.
-          const change = (async () => {
-            for (let waited = 0; waited < 8000 && !signal?.aborted; waited += 150) {
-              const state = await errorText();
-              if (state && state !== errorBefore) return { changed: true };
-              await page.waitForTimeout(150);
-            }
-            return { changed: false };
-          })();
-          // Só um aviso realmente encontrado encerra a espera. Um laço que
-          // terminou sem achar nada não é veredito: a disputa segue esperando a
-          // resposta do provedor, que tem prazo próprio.
-          const changeVerdict = change.then(({ changed }) => changed ? undefined : new Promise(() => {}));
-          const checked = signal ? await Promise.race([verification, changeVerdict, new Promise(resolve => {
+          const checked = signal ? await Promise.race([verification, new Promise(resolve => {
             abortVerification = () => resolve(undefined);
             if (signal.aborted) resolve(undefined);
             else signal.addEventListener('abort', abortVerification, { once: true });
-          })]) : await Promise.race([verification, changeVerdict]);
+          })]) : await verification;
           if (typeof checked?.pass === 'boolean') telemetry?.event('captcha.verification', { round: rounds, provider_pass: checked.pass });
           else if (!signal?.aborted) telemetry?.event('captcha.verification_timeout', { round: rounds });
           // Recusa do provedor custa a rodada, não a sessão: o fluxo que autenticou
@@ -442,21 +402,6 @@ export async function solveBrowserChallenge(page, {
           if (abortVerification) signal.removeEventListener('abort', abortVerification);
         }
       } else await page.waitForTimeout(1000);
-      // O hCaptcha escreve "Por favor, tentar novamente" no iframe antes de
-      // qualquer veredito do provedor, e às vezes troca só a imagem, mantendo
-      // o mesmo formato e a mesma geometria. Sem ler esse texto, a rodada
-      // seguinte podia agir sobre um desafio que já tinha sido substituído.
-      const retryText = await errorText();
-      if (!signal?.aborted && retryText && retryText !== errorBefore) {
-        telemetry?.event('captcha.rejected', { phase: 'captcha', source: 'error_text', round: rounds });
-        rounds++;
-        if (rounds >= maxRounds) {
-          telemetry?.event('captcha.manual', { phase: 'captcha', error_code: 'limite_de_rodadas', model_calls: modelCalls });
-          return { status: 'manual', motivo: 'limite_de_rodadas', rodadas: modelCalls };
-        }
-        previousSubmitted = undefined;
-        continue;
-      }
       if (record) {
         const submitted = await target.screenshot({ type: 'png', scale: 'css', timeout: 1500 }).catch(() => undefined);
         await record('submitted', { round: rounds, format }, submitted ? { submitted } : {});

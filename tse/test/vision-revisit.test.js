@@ -46,7 +46,7 @@ test('prompt distingue comparação entre candidatos e referência sem forçar s
     fetchImpl: async (_, request) => {
       calls++;
       const body = JSON.parse(request.body);
-      // O modelo pedido é respeitado agora; o padrão continua sendo o muse-spark.
+      // O modelo pedido é respeitado agora; o padrão continua sendo o muse-ember.
       assert.equal(body.model, 'modelo-alternativo-ignorado');
       assert.equal(body.max_tokens, 2000);
       assert.deepEqual(body.reasoning, { effort: 'minimal' });

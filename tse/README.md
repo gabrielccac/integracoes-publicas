@@ -4,7 +4,7 @@ This local Node.js service requests a Brazilian electoral clearance certificate 
 
 ## Setup
 
-Use Node.js 22 or later and install dependencies with `npm ci`. For the default browser launcher, install the Python requirements from `requirements-browser.txt` in a virtual environment, set `TSE_PYTHON` to its interpreter and have Chrome installed. Set `TSE_OUTPUT_DIR` to a private directory. The public interfaces leave interactive verification to the voter. Do not commit voter input, PDFs or credentials.
+Use Node.js 22 or later and install dependencies with `npm ci`. The default browser launcher (`TSE_BROWSER_LAUNCH=cdp`) starts an installed Google Chrome in headful mode with its own temporary profile and connects over CDP; no Python or SeleniumBase is required. If Chrome is not in a standard location, set `TSE_CHROME_BIN`. `TSE_BROWSER_LAUNCH=playwright` remains available for the other Playwright engines and headless runs. Set `TSE_OUTPUT_DIR` to a private directory. The default vision model is `meta/muse-ember-1.1`; override it with `TSE_VISION_MODEL`. The public interfaces leave interactive verification to the voter. Do not commit voter input, PDFs or credentials.
 
 ## Request a certificate
 

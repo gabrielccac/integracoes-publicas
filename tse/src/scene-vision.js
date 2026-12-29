@@ -88,7 +88,7 @@ const checkAbort = signal => {
 const center = ({ box }) => ({ x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 });
 const stageOptions = (options, stage) => ({
   ...options,
-  model: 'meta/muse-spark-1.3-contributor',
+  model: 'meta/muse-ember-1.1',
   telemetry: options.telemetry && {
     event(name, fields) {
       return options.telemetry.event(name, name === 'vision.response' ? { ...fields, vision_stage: stage } : fields);

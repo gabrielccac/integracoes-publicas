@@ -8,7 +8,7 @@ const enums = {
   unsupported_reason: unsupportedReasons,
   vision_error_detail: ['vision_invalid_envelope', 'vision_invalid_json', 'vision_invalid_schema'],
   engine: ['chromium', 'firefox', 'webkit'],
-  launch_mode: ['playwright', 'seleniumbase-cdp'],
+  launch_mode: ['playwright', 'cdp'],
   emission_mode: ['browser', 'http'],
   channel: ['chrome', 'msedge', 'chromium'],
   format: ['grade3x3', 'pontos_canvas'],

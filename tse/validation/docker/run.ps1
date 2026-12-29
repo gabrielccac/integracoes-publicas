@@ -2,7 +2,7 @@ param(
     [ValidateSet('tests', 'synthetic', 'smoke', 'check', 'live')][string]$Mode = 'tests',
     [ValidateSet('webkit', 'chromium', 'firefox')][string]$Engine = 'webkit',
     [ValidateSet('chrome', 'msedge', 'chromium')][string]$Channel = 'chrome',
-    [ValidateSet('seleniumbase-cdp', 'playwright')][string]$LaunchMode,
+    [ValidateSet('cdp', 'playwright')][string]$LaunchMode,
     [switch]$Headless,
     [switch]$Headful,
     [switch]$Diagnostics,
@@ -22,9 +22,9 @@ $ErrorActionPreference = 'Stop'
 $OutputEncoding = [Console]::OutputEncoding
 if ($Image -notmatch '^tse-certidao-') { throw 'Image must use the tse-certidao- prefix.' }
 if ($Headless -and $Headful) { throw 'Choose Headless or Headful, not both.' }
-if (-not $LaunchMode) { $LaunchMode = if ($Engine -eq 'chromium' -and $Channel -eq 'chrome') { 'seleniumbase-cdp' } else { 'playwright' } }
+if (-not $LaunchMode) { $LaunchMode = if ($Engine -eq 'chromium' -and $Channel -eq 'chrome') { 'cdp' } else { 'playwright' } }
 $useHeadless = if ($Headless) { $true } elseif ($Headful) { $false } else { $LaunchMode -eq 'playwright' }
-if ($LaunchMode -eq 'seleniumbase-cdp' -and ($Engine -ne 'chromium' -or $Channel -ne 'chrome' -or $useHeadless)) { throw 'SeleniumBase/CDP requires chromium, chrome and headful.' }
+if ($LaunchMode -eq 'cdp' -and ($Engine -ne 'chromium' -or $Channel -ne 'chrome' -or $useHeadless)) { throw 'CDP requires chromium, chrome and headful.' }
 if ($Mode -eq 'live' -and $TimeoutSeconds -lt ([math]::Ceiling(($Repeat * ($EmissionTimeoutMs + $CooldownMs + 120000)) / 1000) + 60)) { throw 'Container timeout is too short for the requested bounded batch.' }
 if ($PlanOnly) {
     [pscustomobject]@{ mode = $Mode; engine = $Engine; channel = $Channel; launchMode = $LaunchMode; headless = $useHeadless; diagnostics = [bool]$Diagnostics; repeat = $Repeat; emissionTimeoutMs = $EmissionTimeoutMs; cooldownMs = $CooldownMs; timeoutSeconds = $TimeoutSeconds; cpuLimit = 4; memoryLimitGiB = 6; liveRequests = 0 } | ConvertTo-Json -Compress

@@ -54,7 +54,7 @@ test('localiza sem IDs e seleciona por IDs locais usando somente CAPTCHA e recor
   assert.equal(calls.length, 2);
   for (const request of calls) {
     const body = JSON.parse(request.body);
-    assert.equal(body.model, 'meta/muse-spark-1.3-contributor');
+    assert.equal(body.model, 'meta/muse-ember-1.1');
     assert.equal(body.max_tokens, 2000);
     assert.deepEqual(body.reasoning, { effort: 'minimal' });
   }

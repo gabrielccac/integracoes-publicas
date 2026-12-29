@@ -1,6 +1,5 @@
 #!/bin/sh
 set -eu
-export TSE_PYTHON=/opt/venv/bin/python
 
 # Xvfb sobe aqui, não via xvfb-run: como PID 1, o xvfb-run fica preso no `wait`
 # do SIGUSR1 do Xvfb e a aplicação nunca inicia. Iniciar o servidor X direto,

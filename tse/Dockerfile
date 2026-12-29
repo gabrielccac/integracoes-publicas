@@ -1,18 +1,13 @@
 FROM mcr.microsoft.com/playwright:v1.65.1-noble
 
 ENV DEBIAN_FRONTEND=noninteractive \
-    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-    TSE_PYTHON=/opt/venv/bin/python \
-    PATH=/opt/venv/bin:$PATH
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
 WORKDIR /app
-COPY requirements-browser.txt ./
 RUN node -e "if(Number(process.versions.node.split('.')[0])<22)process.exit(1)" \
     && apt-get update \
-    && apt-get install -y --no-install-recommends python3-venv xvfb xauth \
-    && python3 -m venv /opt/venv \
-    && /opt/venv/bin/pip install --no-cache-dir -r requirements-browser.txt \
-    && rm -rf /var/lib/apt/lists/* /root/.cache/pip
+    && apt-get install -y --no-install-recommends xvfb xauth \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev \
@@ -24,7 +19,7 @@ RUN npm ci --omit=dev \
 # mesmo quando resolvido. Fontes, Mesa (WebGL por llvmpipe, como num Linux sem
 # GPU dedicada) e locale pt-BR aproximam o ambiente de um desktop comum.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3-tk \
+    && apt-get install -y --no-install-recommends \
         fonts-liberation fonts-dejavu-core fonts-noto-color-emoji \
         libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-utils \
         locales tzdata \

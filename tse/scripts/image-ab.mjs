@@ -12,7 +12,7 @@ const episodes = [
   'C:/Users/Gabriel/.capy/work/tse-diag/matrix/02-points/f767cb1d-a21d-4a1c-b868-4d232cffc5b3'
 ];
 const samples = Number(process.env.AB_SAMPLES || 6);
-const model = process.env.AB_MODEL || 'meta/muse-spark-1.3-contributor';
+const model = process.env.AB_MODEL || 'meta/muse-ember-1.1';
 const tolerance = 60;
 
 const read = dir => {

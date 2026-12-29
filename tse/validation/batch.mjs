@@ -11,13 +11,13 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chromium, firefox, webkit } from 'playwright';
 import { CertificateBrowserClient } from '../src/browser.js';
 import { eleitorSchema } from '../src/tse.js';
-import { launchSeleniumBaseBrowser } from '../src/launch.js';
+import { launchCdpBrowser } from '../src/launch.js';
 import { sanitizeLogRecord } from '../src/logging.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 async function fingerprintSources() {
   const files = (await readdir(path.join(root, 'src'))).filter(name => name.endsWith('.js')).map(name => `src/${name}`);
-  files.push('src/launch_browser.py', 'package-lock.json', 'validation/batch.mjs');
+  files.push('package-lock.json', 'validation/batch.mjs');
   const fingerprints = {};
   for (const file of files.sort()) fingerprints[file] = createHash('sha256').update(await readFile(path.join(root, file))).digest('hex');
   return fingerprints;
@@ -28,7 +28,7 @@ const authPath = '/eleitor-oauth/oauth/token';
 const exec = promisify(execFile);
 const help = `Usage: node validation/batch.mjs [options]
   --engine chromium|firefox|webkit   --channel chrome|msedge|chromium
-  --launch-mode seleniumbase-cdp|playwright
+  --launch-mode cdp|playwright
   --emission-mode http|browser     --repeat 1..10
   --cooldown-ms 30000..600000      minimum pause between runs (default 30000)
   --har PRIVATE_PATH              (or TSE_HAR_PATH)
@@ -37,14 +37,14 @@ const help = `Usage: node validation/batch.mjs [options]
   --check                         validate configuration/HAR without live requests
   --diagnostics                   save private challenge crops/selection/clicks;
                                   end unattended runs when solver needs manual input
-Defaults follow production environment, with chromium/chrome/seleniumbase-cdp,
+Defaults follow production environment, with chromium/chrome/cdp,
 headful, one run. PDFs remain private under output; no payload/images are exported.
 Each run writes summary.json, events.jsonl and native sanitized production.jsonl.
 Use npm run logs:report -- PRIVATE_RUN/production.jsonl for the native summaries.
 Example: npm test && node validation/batch.mjs --emission-mode http --repeat 1
 Memory: Node RSS is sampled every 2 seconds. Chromium RSS uses only PIDs reported
 by that browser's CDP SystemInfo.getProcessInfo, never whole-machine RAM. Summed
-RSS can double-count shared pages, excludes the Python launcher and unreported
+RSS can double-count shared pages, excludes unreported helper processes and
 children, is not private memory, and sampling may miss peaks. Firefox/WebKit
 browser RSS is unavailable. Timings include observer/model work and final cleanup.
 SHA256 source fingerprints cover module startup, run start and run end (not .env).
@@ -63,13 +63,13 @@ export function parseArgs(args) {
   }
   const engine = values['--engine'] || process.env.TSE_BROWSER_ENGINE || 'chromium';
   const channel = values['--channel'] || process.env.TSE_BROWSER_CHANNEL || 'chrome';
-  const launchMode = values['--launch-mode'] || process.env.TSE_BROWSER_LAUNCH || (engine === 'chromium' && channel === 'chrome' ? 'seleniumbase-cdp' : 'playwright');
+  const launchMode = values['--launch-mode'] || process.env.TSE_BROWSER_LAUNCH || (engine === 'chromium' && channel === 'chrome' ? 'cdp' : 'playwright');
   const emissionMode = values['--emission-mode'] || process.env.TSE_EMISSION_MODE || 'browser';
   const repeat = Number(values['--repeat'] || 1);
   const timeout = Number(values['--timeout-ms'] || 240000);
   const cooldownMs = Number(values['--cooldown-ms'] || 30000);
   const headless = values['--headful'] ? false : Boolean(values['--headless'] || process.env.TSE_HEADLESS === '1');
-  if (!['chromium', 'firefox', 'webkit'].includes(engine) || !['chrome', 'msedge', 'chromium'].includes(channel) || !['seleniumbase-cdp', 'playwright'].includes(launchMode) || !['http', 'browser'].includes(emissionMode) || !Number.isInteger(repeat) || repeat < 1 || repeat > 10 || !Number.isInteger(timeout) || timeout < 10000 || timeout > 600000 || !Number.isInteger(cooldownMs) || cooldownMs < 30000 || cooldownMs > 600000 || values['--headless'] && values['--headful'] || launchMode === 'seleniumbase-cdp' && (engine !== 'chromium' || channel !== 'chrome' || headless)) throw new Error('invalid_arguments');
+  if (!['chromium', 'firefox', 'webkit'].includes(engine) || !['chrome', 'msedge', 'chromium'].includes(channel) || !['cdp', 'playwright'].includes(launchMode) || !['http', 'browser'].includes(emissionMode) || !Number.isInteger(repeat) || repeat < 1 || repeat > 10 || !Number.isInteger(timeout) || timeout < 10000 || timeout > 600000 || !Number.isInteger(cooldownMs) || cooldownMs < 30000 || cooldownMs > 600000 || values['--headless'] && values['--headful'] || launchMode === 'cdp' && (engine !== 'chromium' || channel !== 'chrome' || headless)) throw new Error('invalid_arguments');
   const output = path.resolve(values['--output'] || process.env.TSE_VALIDATION_OUTPUT_DIR || path.join(homedir(), '.capy', 'work', 'tse-validation', randomUUID()));
   const relative = path.relative(root, output);
   if (!relative || !relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative)) throw new Error('output_must_be_private_outside_repository');
@@ -217,8 +217,8 @@ export async function runOnce(config, payload, index) {
     outputDir: path.join(directory, 'pdf'), captchaMode: 'auto',
     ...(config.diagnostics ? { diagnosticDir: path.join(directory, 'diagnostics') } : {}),
     browserType: { launch: async options => {
-      const browser = config.launchMode === 'seleniumbase-cdp'
-        ? await launchSeleniumBaseBrowser({ headless: config.headless })
+      const browser = config.launchMode === 'cdp'
+        ? await launchCdpBrowser()
         : await ({ chromium, firefox, webkit }[config.engine]).launch({ ...options, headless: config.headless });
       const newContext = browser.newContext.bind(browser);
       browser.newContext = async (...args) => {

@@ -43,7 +43,7 @@ export async function locateChallengeAction(image, options = {}) {
   return requestVision([image], 'A imagem é o recorte completo do desafio visual, incluindo sua instrução. Leia a instrução no próprio recorte para distinguir seleção por clique, multiseleção por cliques e arrasto. Quando a instrução pedir N formas iguais, compare as formas entre os próprios candidatos para identificar o grupo de N objetos distintos; isso não pressupõe uma referência externa. Use um guia ou uma referência externa apenas quando a instrução pedir essa comparação. Para seleção ou multiseleção, retorne {"action":"click","points":[{"x":123,"y":456}]} com os centros de todas as opções alvo, no interior central de cada silhueta, de 1 a 12 pontos separados por mais de 4 unidades normalizadas. Não clique no guia, na referência, no cabeçalho ou em botões de confirmar, verificar ou atualizar. Para um único arrasto explicitamente solicitado, retorne {"action":"drag","from":{"x":123,"y":456},"to":{"x":789,"y":654}}, com a origem no objeto a arrastar e o destino solicitado, distintos entre si. Todas as coordenadas são relativas ao recorte inteiro, incluindo o cabeçalho, e normalizadas de 0 a 1000, x da esquerda para a direita e y de cima para baixo; use apenas números finitos estritamente entre 0 e 1000, nunca pixels nem índices de tiles. Não remova o cabeçalho do sistema de coordenadas nem aplique deslocamentos ou compensações ad-hoc. Se a instrução estiver ausente, ilegível ou ambígua, se não for possível identificar os alvos com segurança, ou se o formato exigir outra ação (como digitação, áudio ou múltiplos arrastos), retorne {"action":"unsupported"} SEM coordenadas. Nessa resposta, você pode acrescentar somente o campo opcional "unsupported_reason", usando exatamente um dos valores: "instruction_missing" para instrução ausente, "instruction_unreadable" para instrução ilegível, "instruction_ambiguous" para instrução ambígua, "targets_uncertain" para alvos incertos ou "gesture_not_supported" para ação não suportada. A resposta antiga sem esse campo continua válida. Não forneça justificativa em texto livre. Abstenha-se quando não houver segurança; não force uma seleção. Não invente ação nem converta outros formatos em cliques ou arrasto. Retorne SOMENTE um dos três objetos JSON descritos, sem campos adicionais ou texto.' + instructionHint(options), actionResultSchema, {
     ...options,
     upscale: true,
-    model: options.model || 'meta/muse-spark-1.3-contributor'
+    model: options.model || 'meta/muse-ember-1.1'
   });
 }
 
@@ -56,7 +56,7 @@ export async function locateGridTiles({ image, tiles } = {}, options = {}) {
 
 export async function requestVision(images, instruction, schema, {
   apiKey = process.env.OPENROUTER_API_KEY,
-  model = process.env.TSE_VISION_MODEL || 'meta/muse-spark-1.3-contributor',
+  model = process.env.TSE_VISION_MODEL || 'meta/muse-ember-1.1',
   fetchImpl = fetch,
   signal,
   telemetry,

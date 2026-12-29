@@ -6,7 +6,7 @@ import { chromium, firefox, webkit } from 'playwright';
 import { CertificateBrowserClient } from '../src/browser.js';
 import { solveBrowserChallenge } from '../src/challenge.js';
 import { locateChallengePoints, locateGridTiles } from '../src/vision.js';
-import { launchSeleniumBaseBrowser } from '../src/launch.js';
+import { launchCdpBrowser } from '../src/launch.js';
 
 const home = process.env.USERPROFILE || process.env.HOME;
 const output = path.join(home, '.capy/work/tse-exploration/live', String(Date.now()));
@@ -50,10 +50,10 @@ const client = new CertificateBrowserClient({
   browserType: {
     launch: async options => {
       const endpoint = process.env.TSE_VALIDATION_CDP_ENDPOINT;
-      const useSeleniumBase = !endpoint && engine === 'chromium' && process.env.TSE_BROWSER_LAUNCH !== 'playwright' && (process.env.TSE_BROWSER_CHANNEL || 'chrome') === 'chrome';
+      const useCdp = !endpoint && engine === 'chromium' && process.env.TSE_BROWSER_LAUNCH !== 'playwright' && (process.env.TSE_BROWSER_CHANNEL || 'chrome') === 'chrome';
       const browser = endpoint
         ? await chromium.connectOverCDP(endpoint, { timeout: 20000 })
-        : useSeleniumBase ? await launchSeleniumBaseBrowser() : await ({ chromium, firefox, webkit }[engine]).launch(options);
+        : useCdp ? await launchCdpBrowser() : await ({ chromium, firefox, webkit }[engine]).launch(options);
       const newContext = browser.newContext.bind(browser);
       browser.newContext = async (...args) => {
         const context = endpoint ? browser.contexts()[0] : await newContext(...args);
@@ -87,7 +87,7 @@ const client = new CertificateBrowserClient({
 });
 let state;
 try {
-  record({ etapa: 'inicio', engine, chaveConfigurada: Boolean(process.env.OPENROUTER_API_KEY), modelo: process.env.TSE_VISION_MODEL || 'meta/muse-spark-1.3-contributor' });
+  record({ etapa: 'inicio', engine, chaveConfigurada: Boolean(process.env.OPENROUTER_API_KEY), modelo: process.env.TSE_VISION_MODEL || 'meta/muse-ember-1.1' });
   state = await client.start(payload);
   let last;
   while (true) {

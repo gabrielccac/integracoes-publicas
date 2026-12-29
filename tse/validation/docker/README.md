@@ -1,6 +1,6 @@
 # Docker Linux isolado
 
-Imagem oficial Playwright `v1.65.1-noble`, com WebKit/Chromium, Google Chrome para SeleniumBase/CDP, Python virtualenv e SeleniumBase `4.58.4`. O build verifica Node >=22. O processo roda como `pwuser`, com Xvfb para headful; o protocolo MCP permanece em stdout sem mensagens do entrypoint.
+Imagem oficial Playwright `v1.65.1-noble`, com WebKit/Chromium e Google Chrome para o launcher CDP próprio (`TSE_BROWSER_LAUNCH=cdp`, sem Python/SeleniumBase). O build verifica Node >=22. O processo roda como `pwuser`, com Xvfb para headful; o protocolo MCP permanece em stdout sem mensagens do entrypoint.
 
 ## Build e testes (PowerShell no Windows)
 
@@ -11,7 +11,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File validation/docker/run.ps1 -M
 powershell -NoProfile -ExecutionPolicy Bypass -File validation/docker/run.ps1 -Mode smoke -EnvPath .env
 ```
 
-Os três modos não-live usam `--network none`. Smoke valida WebKit headless/headful e SeleniumBase/CDP numa página local, sem chamadas TSE/provedor/modelo. O modo synthetic executa fixtures de coordenadas e grade em Chromium/WebKit reais.
+Os três modos não-live usam `--network none`. Smoke valida WebKit headless/headful e o launcher CDP próprio numa página local, sem chamadas TSE/provedor/modelo. O modo synthetic executa fixtures de coordenadas e grade em Chromium/WebKit reais.
 
 O contexto tem allowlist em `.dockerignore`; `.env`, HAR, PDF, node_modules e resultados nunca entram no build. As únicas cópias são fontes, testes, manifests e scripts de validação. Não colocar segredos em Dockerfile, argumentos, `-e` ou `--env-file`.
 
@@ -26,9 +26,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File validation/docker/run.ps1 -M
 powershell -NoProfile -ExecutionPolicy Bypass -File validation/docker/run.ps1 -Mode live -Engine chromium -Repeat 2 -HarPath $har -EnvPath .env
 ```
 
-HAR e `.env` são montados somente leitura, em `/private/input.har` e `/app/.env`. O segredo fica no arquivo e não em Config.Env de `docker inspect`; o caminho da montagem continua visível. A app lê `.env` em runtime. `TSE_PYTHON=/opt/venv/bin/python` é definido antes da leitura, impedindo que o caminho Python Windows do arquivo substitua o Python Linux. Não exportar variáveis secretas no host para o comando Docker.
+HAR e `.env` são montados somente leitura, em `/private/input.har` e `/app/.env`. O segredo fica no arquivo e não em Config.Env de `docker inspect`; o caminho da montagem continua visível. A app lê `.env` em runtime. Não exportar variáveis secretas no host para o comando Docker.
 
-WebKit usa Playwright headless e Chromium usa SeleniumBase/CDP headful em Xvfb. Ambas as variantes usam emissão `browser`. O harness controla orçamento visual e deve contar como sucesso apenas autenticação, resposta da certidão e PDF validado, nunca apenas captcha `pass:true`.
+WebKit usa Playwright headless e Chromium usa o launcher CDP próprio headful em Xvfb. Ambas as variantes usam emissão `browser`. O harness controla orçamento visual e deve contar como sucesso apenas autenticação, resposta da certidão e PDF validado, nunca apenas captcha `pass:true`.
 
 O runner cria apenas containers `tse-certidao-*`, sem publicar portas, criar redes ou tocar recursos de outros projetos. Limites: 4 CPUs, 6 GiB, 1 GiB de `/dev/shm`, 512 PIDs, timeout externo de 900s; o container é removido no final. Logs sanitizados do harness e métricas ficam em `%USERPROFILE%/.capy/work/tse-certidao-docker/` (ou `-OutputPath`), fora do repositório. Os picos são amostras de `docker stats`, não máximos absolutos; CPU 100% equivale a um core. PDFs live podem conter dados pessoais: mantenha o diretório local privado e compartilhe somente resumos sanitizados.
 

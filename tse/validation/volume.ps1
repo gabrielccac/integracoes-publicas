@@ -14,11 +14,11 @@ $OutputPath = [System.IO.Path]::GetFullPath($OutputPath).TrimEnd('\')
 if ($OutputPath -eq $root -or $OutputPath.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Volume results must stay outside the repository.' }
 if ($Image -notmatch '^tse-certidao-') { throw 'Image must use the tse-certidao- prefix.' }
 $variants = @(
-    [pscustomobject]@{ id = 'docker-chrome-sbase-headful'; runtime = 'docker'; engine = 'chromium'; channel = 'chrome'; launchMode = 'seleniumbase-cdp'; headless = $false },
+    [pscustomobject]@{ id = 'docker-chrome-cdp-headful'; runtime = 'docker'; engine = 'chromium'; channel = 'chrome'; launchMode = 'cdp'; headless = $false },
     [pscustomobject]@{ id = 'docker-chromium-playwright-headless'; runtime = 'docker'; engine = 'chromium'; channel = 'chromium'; launchMode = 'playwright'; headless = $true },
     [pscustomobject]@{ id = 'docker-firefox-playwright-headless'; runtime = 'docker'; engine = 'firefox'; channel = 'chromium'; launchMode = 'playwright'; headless = $true },
     [pscustomobject]@{ id = 'docker-webkit-playwright-headless'; runtime = 'docker'; engine = 'webkit'; channel = 'chromium'; launchMode = 'playwright'; headless = $true },
-    [pscustomobject]@{ id = 'windows-chrome-sbase-headful'; runtime = 'windows'; engine = 'chromium'; channel = 'chrome'; launchMode = 'seleniumbase-cdp'; headless = $false }
+    [pscustomobject]@{ id = 'windows-chrome-cdp-headful'; runtime = 'windows'; engine = 'chromium'; channel = 'chrome'; launchMode = 'cdp'; headless = $false }
 )
 $statePath = Join-Path $OutputPath 'volume-state.json'
 $state = $null

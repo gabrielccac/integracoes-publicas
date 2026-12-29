@@ -2,7 +2,7 @@ import { chromium, firefox, webkit } from 'playwright';
 import { randomUUID } from 'node:crypto';
 import { eleitorSchema, garantirDiretorio, salvarPdf } from './tse.js';
 import { solveBrowserChallenge } from './challenge.js';
-import { launchSeleniumBaseBrowser } from './launch.js';
+import { launchCdpBrowser } from './launch.js';
 import { CHROME_BACKGROUND_ARGS } from './browser-flags.js';
 import { locateChallengeAction, locateChallengePoints } from './vision.js';
 import { createEmissionLog } from './logging.js';
@@ -14,15 +14,15 @@ const authPath = '/eleitor-oauth/oauth/token';
 const certUrl = 'https://cad-api.tse.jus.br/eleitor-servico/services/eleitoral/v3/eleitores/certidao-quitacao-eleitoral';
 
 export class CertificateBrowserClient {
-  constructor({ browserType, engine = process.env.TSE_BROWSER_ENGINE || 'chromium', channel = process.env.TSE_BROWSER_CHANNEL || 'chrome', launchMode = process.env.TSE_BROWSER_LAUNCH || (engine === 'chromium' && channel === 'chrome' ? 'seleniumbase-cdp' : 'playwright'), emissionMode = process.env.TSE_EMISSION_MODE || 'browser', headless = process.env.TSE_HEADLESS === '1', outputDir, diagnosticDir, captureOnly = process.env.TSE_CAPTURE === '1', timeout = 240000, captchaMode = process.env.TSE_CAPTCHA_MODE || (process.env.OPENROUTER_API_KEY ? 'auto' : 'manual'), solveChallenge = solveBrowserChallenge, onLog } = {}) {
+  constructor({ browserType, engine = process.env.TSE_BROWSER_ENGINE || 'chromium', channel = process.env.TSE_BROWSER_CHANNEL || 'chrome', launchMode = process.env.TSE_BROWSER_LAUNCH || (engine === 'chromium' && channel === 'chrome' ? 'cdp' : 'playwright'), emissionMode = process.env.TSE_EMISSION_MODE || 'browser', headless = process.env.TSE_HEADLESS === '1', outputDir, diagnosticDir, captureOnly = process.env.TSE_CAPTURE === '1', timeout = 240000, captchaMode = process.env.TSE_CAPTCHA_MODE || (process.env.OPENROUTER_API_KEY ? 'auto' : 'manual'), solveChallenge = solveBrowserChallenge, onLog } = {}) {
     if (!['chromium', 'firefox', 'webkit'].includes(engine)) throw new Error('TSE_BROWSER_ENGINE deve ser chromium, firefox ou webkit.');
     if (!['chrome', 'msedge', 'chromium'].includes(channel)) throw new Error('TSE_BROWSER_CHANNEL deve ser chrome, msedge ou chromium.');
-    if (!['seleniumbase-cdp', 'playwright'].includes(launchMode)) throw new Error('TSE_BROWSER_LAUNCH deve ser seleniumbase-cdp ou playwright.');
-    if (launchMode === 'seleniumbase-cdp' && (engine !== 'chromium' || channel !== 'chrome')) throw new Error('SeleniumBase/CDP usa Chromium com canal chrome.');
-    this.browserType = browserType || (launchMode === 'seleniumbase-cdp' ? { launch: () => launchSeleniumBaseBrowser() } : { chromium, firefox, webkit }[engine]);
+    if (!['cdp', 'playwright'].includes(launchMode)) throw new Error('TSE_BROWSER_LAUNCH deve ser cdp ou playwright.');
+    if (launchMode === 'cdp' && (engine !== 'chromium' || channel !== 'chrome')) throw new Error('CDP usa Chromium com canal chrome.');
+    this.browserType = browserType || (launchMode === 'cdp' ? { launch: () => launchCdpBrowser() } : { chromium, firefox, webkit }[engine]);
     this.engine = engine;
     this.channel = channel;
-    if (typeof headless !== 'boolean' || (headless && launchMode === 'seleniumbase-cdp')) throw new Error('Headless requer abertura Playwright; SeleniumBase/CDP usa janela gráfica.');
+    if (typeof headless !== 'boolean' || (headless && launchMode === 'cdp')) throw new Error('Headless requer abertura Playwright; CDP usa janela gráfica.');
     this.headless = headless;
     this.launchMode = launchMode;
     if (onLog !== undefined && typeof onLog !== 'function') throw new Error('onLog deve ser função.');
