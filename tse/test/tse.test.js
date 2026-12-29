@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { emitirCertidao, payloadSchema } from '../src/tse.js';
+import { voterSchema } from '../src/certificate-api.js';
 
 const payload = {
   cpf: '00000000000', nome: 'PESSOA FICTICIA', dataNascimento: '1990-01-01',
@@ -16,9 +17,25 @@ const pdf = Buffer.from('%PDF-1.7\nfixture');
 test('valida datas, formato do CPF, filiação e CAPTCHA', () => {
   for (const change of [
     { dataNascimento: '2025-02-29' }, { cpf: '123' }, { tokenCaptcha: '' },
-    { nomeMae: '', nomePai: '' }, { dataNascimento: '01/01/1990' }
+    { nomeMae: '' }, { nomePai: '' }, { nomeMae: '', nomePai: '' }, { dataNascimento: '01/01/1990' }
   ]) assert.equal(payloadSchema.safeParse({ ...payload, ...change }).success, false);
+  const { nomeMae, ...semMae } = payload;
+  const { nomePai, ...semPai } = payload;
+  assert.equal(payloadSchema.safeParse(semMae).success, false);
+  assert.equal(payloadSchema.safeParse(semPai).success, false);
   assert.equal(payloadSchema.safeParse(payload).success, true);
+});
+
+test('API pública exige mãe e pai completos antes de abrir o navegador', () => {
+  const voter = { cpf: '00000000000', fullName: 'PESSOA FICTICIA', dateOfBirth: '1990-01-01', motherName: 'MAE FICTICIA', fatherName: 'PAI FICTICIO' };
+  assert.equal(voterSchema.safeParse(voter).success, true);
+  for (const change of [{ motherName: '' }, { fatherName: '' }, { motherName: '   ' }, { fatherName: '   ' }]) {
+    assert.equal(voterSchema.safeParse({ ...voter, ...change }).success, false);
+  }
+  const { motherName, ...semMae } = voter;
+  const { fatherName, ...semPai } = voter;
+  assert.equal(voterSchema.safeParse(semMae).success, false);
+  assert.equal(voterSchema.safeParse(semPai).success, false);
 });
 
 test('reproduz autenticação e emissão do HAR sem enviar CAPTCHA ao endpoint de PDF', async () => {

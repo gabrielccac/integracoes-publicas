@@ -11,15 +11,14 @@ const eleitorFields = {
     const date = new Date(`${value}T00:00:00Z`);
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
   }, 'Data inválida; use AAAA-MM-DD'),
-  nomeMae: z.string().trim().max(200).default(''),
-  nomePai: z.string().trim().max(200).default('')
+  nomeMae: z.string().trim().min(1, 'Informe o nome completo da mãe').max(200),
+  nomePai: z.string().trim().min(1, 'Informe o nome completo do pai').max(200)
 };
-const temFiliacao = value => value.nomeMae || value.nomePai;
-export const eleitorSchema = z.object(eleitorFields).strict().refine(temFiliacao, 'Informe ao menos uma filiação');
+export const eleitorSchema = z.object(eleitorFields).strict();
 export const payloadSchema = z.object({
   ...eleitorFields,
   tokenCaptcha: z.string().trim().min(1).max(20000)
-}).strict().refine(temFiliacao, 'Informe ao menos uma filiação');
+}).strict();
 
 const base = 'https://cad-api.tse.jus.br';
 const maxPdfBytes = 10 * 1024 * 1024;
